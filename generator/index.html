@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token App Generator</title>
+<style>
+:root{--ac:#0f766e;--ink:#1c1917;--mute:#6b6560;--line:#e2dfdb;--bg:#f6f5f3;--bad:#b91c1c}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
+button,input,select{font:inherit;color:inherit}
+header{padding:28px 24px 8px;max-width:1180px;margin:0 auto}
+header h1{margin:0 0 4px;font-size:26px}
+header p{margin:0;color:var(--mute)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:28px;max-width:1180px;margin:0 auto;padding:16px 24px 48px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+fieldset{border:1px solid var(--line);background:#fff;border-radius:14px;padding:16px 18px 6px;margin:0 0 16px}
+legend{font-weight:800;padding:0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--ac)}
+label{display:block;font-weight:600;font-size:13.5px;margin-bottom:12px}
+label small{font-weight:400;color:var(--mute)}
+input,select{display:block;width:100%;margin-top:5px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;min-height:42px}
+input:focus,select:focus{outline:none;border-color:var(--ac)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.ph{display:flex}
+.ph span{display:flex;align-items:center;padding:0 10px;border:1.5px solid var(--line);border-right:0;border-radius:10px 0 0 10px;background:#fafaf9;color:var(--mute);margin-top:5px;font-weight:600}
+.ph input{border-radius:0 10px 10px 0}
+.slot{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.slot:first-child{border-top:0}
+.days{display:flex;gap:4px}
+.days label{margin:0}
+.days input{display:none}
+.days span{display:inline-flex;width:34px;height:34px;align-items:center;justify-content:center;border-radius:8px;border:1.5px solid var(--line);font-size:12.5px;cursor:pointer;user-select:none}
+.days input:checked+span{background:var(--ac);border-color:var(--ac);color:#fff}
+.slot input[type=time]{width:auto;margin:0;min-height:36px;padding:6px 8px}
+.slot .rm{border:0;background:none;color:var(--mute);font-size:20px;cursor:pointer;margin-left:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;background:#ebe8e4;min-height:42px;text-decoration:none;color:var(--ink)}
+.btn.primary{background:var(--ac);color:#fff;font-size:16px;min-height:50px;padding:12px 22px}
+.btn.link{background:none;color:var(--ac);padding:6px 0;min-height:0}
+.swatches{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.sw{width:32px;height:32px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--line);cursor:pointer}
+.sw.on{box-shadow:0 0 0 2.5px var(--ink)}
+input[type=color]{width:44px;height:36px;padding:2px;margin:0;min-height:0}
+.err{color:var(--bad);font-weight:600;margin:0 0 12px;white-space:pre-line}
+.err:empty{display:none}
+.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.after{background:#fff;border:1px solid var(--line);border-left:4px solid var(--ac);border-radius:12px;padding:14px 18px;margin-top:16px}
+.after ol{margin:6px 0 0;padding-left:20px}
+.after li{margin-bottom:6px}
+code{background:#f1efec;border-radius:5px;padding:1px 5px;font-size:13px}
+aside{position:sticky;top:16px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-weight:600;cursor:pointer;font-size:13.5px}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.phone{width:390px;max-width:100%;height:760px;border:10px solid #1c1917;border-radius:36px;overflow:hidden;background:#fff;margin:0 auto;box-shadow:0 20px 50px rgba(0,0,0,.18)}
+.phone iframe{width:100%;height:100%;border:0;display:block}
+.note{font-size:12.5px;color:var(--mute);text-align:center;margin:10px auto 0;max-width:380px}
+.banner{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:14px 18px;margin:0 24px 16px;max-width:1132px}
+@media (min-width:1180px){.banner{margin:0 auto 16px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Token App Generator</h1>
+  <p>Fill in the clinic's details, check the live preview, then download a ZIP that's ready for Netlify Drop.</p>
+</header>
+<div class="banner" id="banner" hidden></div>
+
+<main class="grid">
+<form id="f" novalidate autocomplete="off">
+  <fieldset><legend>Clinic</legend>
+    <div class="two">
+      <label>Clinic / office name<input name="clinicName" maxlength="40"></label>
+      <label>Doctor / professional name <small>(shown under the name)</small><input name="doctorName" maxlength="60"></label>
+    </div>
+    <div class="two">
+      <label>Type of business
+        <select name="businessType">
+          <option value="clinic">Doctor's clinic</option>
+          <option value="dentist">Dental clinic</option>
+          <option value="physio">Physiotherapy centre</option>
+          <option value="skin">Skin clinic</option>
+          <option value="ca">CA / professional office</option>
+        </select>
+      </label>
+      <label>Clinic WhatsApp number <small>(bookings arrive here)</small>
+        <div class="ph"><span>+91</span><input name="whatsapp" inputmode="numeric" maxlength="10" placeholder="10-digit mobile"></div>
+      </label>
+    </div>
+  </fieldset>
+
+  <fieldset><legend>Timings</legend>
+    <div id="slots"></div>
+    <button type="button" class="btn link" id="addSlot">+ Add session</button>
+  </fieldset>
+
+  <fieldset><legend>Queue</legend>
+    <div class="three">
+      <label>Minutes per visit <small>(average)</small><input name="avgMinutes" type="number" min="1" max="120"></label>
+      <label>Warn patient when <small>N are ahead</small><input name="notifyAhead" type="number" min="1" max="10"></label>
+      <label>Desk PIN <small>(4–6 digits)</small><input name="deskPin" inputmode="numeric" maxlength="6"></label>
+    </div>
+    <label style="max-width:260px">Default language
+      <select name="defaultLang"><option value="hi">हिंदी (Hindi)</option><option value="en">English</option></select>
+    </label>
+  </fieldset>
+
+  <fieldset><legend>Look</legend>
+    <label>Accent colour
+      <div class="swatches" id="swatches"></div>
+    </label>
+  </fieldset>
+
+  <p class="err" id="err"></p>
+  <div class="actions">
+    <button class="btn primary" type="submit" id="dl">Download ZIP for this clinic</button>
+    <button class="btn" type="button" id="reset">Reset to sample</button>
+  </div>
+  <div class="after" id="after" hidden>
+    <b>Downloaded <code id="zipName"></code>. Next steps:</b>
+    <ol>
+      <li>Unzip it. You get a folder named <code id="folderName"></code>.</li>
+      <li>Open <b>app.netlify.com/drop</b> and drag that folder onto the page. Netlify gives you a live link.</li>
+      <li><b>Patients:</b> share the link as it is. It opens the booking page.</li>
+      <li><b>Receptionist:</b> open the link with <code>#desk</code> at the end on their phone, enter the PIN, then tap <b>⋮ → Add to Home screen</b>.</li>
+    </ol>
+  </div>
+</form>
+
+<aside>
+  <div class="tabs" id="tabs">
+    <button type="button" data-v="book" class="on">Patient view</button>
+    <button type="button" data-v="desk">Desk view</button>
+    <button type="button" data-v="demo">Desk with demo patients</button>
+  </div>
+  <div class="phone"><iframe id="pv" title="App preview"></iframe></div>
+  <p class="note">This preview is the demo to show the doctor. Demo patients use the clinic's WhatsApp number, so any test message goes to that number.</p>
+</aside>
+</main>
+
+<script>
+(function () {
+'use strict';
+const SAMPLE = {
+  clinicName: 'Sharma Clinic', doctorName: 'Dr. R. K. Sharma, MBBS', businessType: 'clinic',
+  timings: [{ days: [1, 2, 3, 4, 5, 6], from: '10:00', to: '13:30' }, { days: [1, 2, 3, 4, 5, 6], from: '17:00', to: '20:30' }],
+  whatsapp: '919876543210', avgMinutes: 7, notifyAhead: 3, deskPin: '1234', defaultLang: 'hi', accentColor: '#0f766e', mode: 'local'
+};
+const COLORS = ['#0f766e', '#1d4ed8', '#7c3aed', '#be123c', '#c2410c', '#15803d', '#0e7490', '#334155'];
+const DAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const SAVE_KEY = 'tokgen:form';
+const f = document.getElementById('f');
+const slotsEl = document.getElementById('slots');
+const pv = document.getElementById('pv');
+let view = 'book';
+let accent = SAMPLE.accentColor;
+let tpl = null;
+
+const slugOf = name => String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'clinic';
+const escHtml = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ---------- form <-> config ---------- */
+function slotRow(s) {
+  const row = document.createElement('div'); row.className = 'slot';
+  row.innerHTML = `<div class="days">${DAYS.map((d, i) => `<label title="${DAY_NAMES[i]}"><input type="checkbox" value="${i}"${s.days.includes(i) ? ' checked' : ''}><span>${d}</span></label>`).join('')}</div>
+    <input type="time" class="from" value="${s.from}"> <span>to</span> <input type="time" class="to" value="${s.to}">
+    <button type="button" class="rm" title="Remove session">×</button>`;
+  row.querySelector('.rm').onclick = () => { row.remove(); changed(); };
+  return row;
+}
+function renderSwatches() {
+  const box = document.getElementById('swatches');
+  box.innerHTML = COLORS.map(c => `<button type="button" class="sw${c === accent ? ' on' : ''}" style="background:${c}" data-c="${c}" title="${c}"></button>`).join('') +
+    `<input type="color" id="customColor" value="${accent}" title="Custom colour">`;
+  box.querySelectorAll('.sw').forEach(b => b.onclick = () => { accent = b.dataset.c; renderSwatches(); changed(); });
+  document.getElementById('customColor').oninput = e => { accent = e.target.value; changed(); };
+  document.getElementById('customColor').onchange = () => renderSwatches();
+}
+function fill(cfg) {
+  for (const k of ['clinicName', 'doctorName', 'businessType', 'avgMinutes', 'notifyAhead', 'deskPin', 'defaultLang']) f.elements[k].value = cfg[k];
+  f.elements.whatsapp.value = String(cfg.whatsapp || '').replace(/^91/, '');
+  slotsEl.innerHTML = '';
+  (cfg.timings || []).forEach(s => slotsEl.appendChild(slotRow(s)));
+  accent = cfg.accentColor || SAMPLE.accentColor;
+  renderSwatches();
+}
+function read() {
+  const v = k => f.elements[k].value.trim();
+  const errors = [];
+  const cfg = {
+    clinicName: v('clinicName'), doctorName: v('doctorName'), businessType: v('businessType'),
+    timings: [...slotsEl.querySelectorAll('.slot')].map(r => ({
+      days: [...r.querySelectorAll('.days input:checked')].map(i => Number(i.value)),
+      from: r.querySelector('.from').value, to: r.querySelector('.to').value
+    })),
+    whatsapp: '91' + v('whatsapp').replace(/\D/g, ''),
+    avgMinutes: Number(v('avgMinutes')), notifyAhead: Number(v('notifyAhead')),
+    deskPin: v('deskPin'), defaultLang: v('defaultLang'), accentColor: accent, mode: 'local'
+  };
+  if (!cfg.clinicName) errors.push('Enter the clinic name.');
+  if (!/^91[6-9]\d{9}$/.test(cfg.whatsapp)) errors.push('Enter a valid 10-digit Indian mobile number for WhatsApp.');
+  if (!cfg.timings.length) errors.push('Add at least one session in Timings.');
+  cfg.timings.forEach((s, i) => {
+    if (!s.days.length) errors.push(`Session ${i + 1}: pick at least one day.`);
+    if (!s.from || !s.to || s.from >= s.to) errors.push(`Session ${i + 1}: the end time must be after the start time.`);
+  });
+  if (!(cfg.avgMinutes >= 1 && cfg.avgMinutes <= 120)) errors.push('Minutes per visit must be between 1 and 120.');
+  if (!(cfg.notifyAhead >= 1 && cfg.notifyAhead <= 10)) errors.push('"Warn patient when N are ahead" must be between 1 and 10.');
+  if (cfg.deskPin && !/^\d{4,6}$/.test(cfg.deskPin)) errors.push('Desk PIN must be 4 to 6 digits (or empty for no PIN).');
+  return { cfg, errors };
+}
+
+/* ---------- building files ---------- */
+async function loadTemplates() {
+  const get = async p => { const r = await fetch(p, { cache: 'no-store' }); if (!r.ok) throw new Error(p + ' → ' + r.status); return r.text(); };
+  const [html, sw, icon] = await Promise.all([get('../app/index.html'), get('../app/sw.js'), get('../app/icon.svg')]);
+  if (!/\/\*CONFIG_START\*\/[\s\S]*?\/\*CONFIG_END\*\//.test(html)) throw new Error('Config markers missing in app/index.html');
+  tpl = { html, sw, icon };
+}
+function buildIndex(cfg) {
+  const json = JSON.stringify(cfg, null, 2).replace(/</g, '\\u003c');
+  return tpl.html
+    .replace(/\/\*CONFIG_START\*\/[\s\S]*?\/\*CONFIG_END\*\//, () => '/*CONFIG_START*/\nconst CONFIG = ' + json + ';\n/*CONFIG_END*/')
+    .replace(/<title>[\s\S]*?<\/title>/, () => '<title>' + escHtml(cfg.clinicName) + ' – Token</title>')
+    .replace(/(<meta name="theme-color" content=")[^"]*(")/, (m, a, b) => a + cfg.accentColor + b);
+}
+const buildIcon = color => tpl.icon.replace(/#0f766e/gi, color);
+function shortName(name) {
+  if (name.length <= 15) return name;
+  let out = '';
+  for (const w of name.split(/\s+/)) { if ((out + ' ' + w).trim().length > 15) break; out = (out + ' ' + w).trim(); }
+  out = out.replace(/[\s&,.\-–]+$/, '');
+  return out || name.slice(0, 15);
+}
+function buildManifest(cfg) {
+  return JSON.stringify({
+    name: cfg.clinicName + ' – Token', short_name: shortName(cfg.clinicName),
+    start_url: './#desk', scope: './', display: 'standalone',
+    background_color: '#ffffff', theme_color: cfg.accentColor,
+    icons: [
+      { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+      { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }
+    ]
+  }, null, 2);
+}
+async function svgToPng(svg, size) {
+  const img = new Image();
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  await img.decode();
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  c.getContext('2d').drawImage(img, 0, 0, size, size);
+  const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+  return new Uint8Array(await blob.arrayBuffer());
+}
+
+/* ---------- tiny ZIP writer (stored, no compression) ---------- */
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function makeZip(files) {
+  const enc = new TextEncoder(); const d = new Date();
+  const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  const date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  const parts = [], central = []; let offset = 0;
+  for (const file of files) {
+    const name = enc.encode(file.name); const data = file.data; const crc = crc32(data);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+    lh.setUint16(10, time, true); lh.setUint16(12, date, true); lh.setUint32(14, crc, true);
+    lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+    parts.push(new Uint8Array(lh.buffer), name, data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+    ch.setUint16(12, time, true); ch.setUint16(14, date, true); ch.setUint32(16, crc, true);
+    ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, name.length, true);
+    ch.setUint16(30, 0, true); ch.setUint16(32, 0, true); ch.setUint16(34, 0, true); ch.setUint16(36, 0, true); ch.setUint32(38, 0, true); ch.setUint32(42, offset, true);
+    central.push(new Uint8Array(ch.buffer), name);
+    offset += 30 + name.length + data.length;
+  }
+  const cdSize = central.reduce((s, a) => s + a.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(4, 0, true); end.setUint16(6, 0, true);
+  end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, cdSize, true); end.setUint32(16, offset, true); end.setUint16(20, 0, true);
+  return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: 'application/zip' });
+}
+async function buildZip(cfg) {
+  const enc = new TextEncoder(); const slug = slugOf(cfg.clinicName); const icon = buildIcon(cfg.accentColor);
+  const sw = tpl.sw.replace(/const CACHE = '[^']*';/, () => `const CACHE = 'token-${slug}-${Date.now().toString(36)}';`);
+  const files = [
+    { name: 'index.html', data: enc.encode(buildIndex(cfg)) },
+    { name: 'sw.js', data: enc.encode(sw) },
+    { name: 'manifest.webmanifest', data: enc.encode(buildManifest(cfg)) },
+    { name: 'icon.svg', data: enc.encode(icon) },
+    { name: 'icon-192.png', data: await svgToPng(icon, 192) },
+    { name: 'icon-512.png', data: await svgToPng(icon, 512) }
+  ].map(x => ({ name: slug + '/' + x.name, data: x.data }));
+  return { slug, blob: makeZip(files) };
+}
+
+/* ---------- preview ---------- */
+function preview() {
+  if (!tpl) return;
+  const { cfg } = read();
+  if (!cfg.clinicName) cfg.clinicName = 'Your Clinic';
+  pv.onload = () => {
+    const app = pv.contentWindow && pv.contentWindow.TokenApp; if (!app) return;
+    if (view === 'book') return app.show('book');
+    app.unlock(); app.show('desk');
+    if (view === 'demo') app.loadDemo();
+  };
+  pv.srcdoc = buildIndex(Object.assign({}, cfg, { __preview: true }));
+}
+let timer = null;
+function changed() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(read().cfg)); } catch (e) {}
+  clearTimeout(timer); timer = setTimeout(preview, 350);
+}
+
+document.getElementById('tabs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-v]'); if (!b) return;
+  view = b.dataset.v;
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+  preview();
+});
+document.getElementById('addSlot').onclick = () => { slotsEl.appendChild(slotRow({ days: [1, 2, 3, 4, 5, 6], from: '10:00', to: '14:00' })); changed(); };
+document.getElementById('reset').onclick = () => { fill(SAMPLE); changed(); };
+f.addEventListener('input', changed);
+f.addEventListener('change', changed);
+f.addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = document.getElementById('err');
+  const { cfg, errors } = read();
+  if (errors.length) { err.textContent = errors.join('\n'); return; }
+  if (!tpl) { err.textContent = 'The app template could not be loaded. See the message at the top of the page.'; return; }
+  err.textContent = '';
+  try {
+    const { slug, blob } = await buildZip(cfg);
+    window.__lastZip = blob;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = slug + '.zip';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    document.getElementById('zipName').textContent = slug + '.zip';
+    document.getElementById('folderName').textContent = slug;
+    document.getElementById('after').hidden = false;
+  } catch (ex) { err.textContent = 'Could not build the ZIP: ' + ex.message; }
+});
+
+let saved = null;
+try { saved = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) {}
+fill(saved && saved.timings ? Object.assign({}, SAMPLE, saved) : SAMPLE);
+loadTemplates().then(preview).catch(ex => {
+  const b = document.getElementById('banner'); b.hidden = false;
+  b.innerHTML = '<b>Could not load the app template.</b> Open this page through a local web server, not by double-clicking the file. ' +
+    'In the <code>clinic-token-app</code> folder run <code>python -m http.server 8765</code>, then open <code>http://localhost:8765/generator/</code>.<br><small>' + escHtml(ex.message) + '</small>';
+});
+window.__gen = { read, buildZip, buildIndex };
+})();
+</script>
+</body>
+</html>

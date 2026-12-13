@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sharma Clinic – Token</title>
+<meta name="theme-color" content="#0f766e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --ac:#0f766e;
+  --ac-soft:color-mix(in srgb,var(--ac) 10%,#fff);
+  --ac-dark:color-mix(in srgb,var(--ac) 80%,#000);
+  --ink:#1c1917;--mute:#6b6560;--line:#e7e5e4;--bg:#f6f5f3;--card:#fff;
+  --ok:#15803d;--bad:#b91c1c;--wa:#1f9d55;--r:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.45;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--ac-dark)}
+.hero{background:var(--ac);color:#fff;padding:14px 0 26px}
+.hero .in,.wrap{max-width:520px;margin:0 auto;padding:0 16px}
+.wrap{padding-top:16px;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:36px}
+.hero h1{font-size:28px;line-height:1.15;margin:14px 0 4px;letter-spacing:-.01em}
+.hero .doc{margin:0;opacity:.9}
+.badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:600}
+.badge::before{content:"";width:8px;height:8px;border-radius:50%;background:#fca5a5}
+.badge.open::before{background:#86efac}
+.chip{border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;cursor:pointer;min-height:36px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:14px}
+.card h2{font-size:19px;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 14px}
+.times{list-style:none;margin:0;padding:0}
+.times li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.times li:first-child{border-top:0}
+.times b{font-weight:600}
+.times span{color:var(--mute);text-align:right}
+.steps{display:flex;gap:8px;margin:0 0 16px;padding:0;list-style:none;counter-reset:s}
+.steps li{flex:1;background:var(--ac-soft);border-radius:12px;padding:10px;font-size:13px;line-height:1.3;counter-increment:s}
+.steps li::before{content:counter(s);display:block;font-weight:800;color:var(--ac-dark);font-size:18px;margin-bottom:2px}
+label{display:block;font-size:14px;font-weight:600;margin:0 0 12px}
+input,select,textarea{display:block;width:100%;margin-top:6px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:16px;min-height:48px}
+textarea{resize:vertical;min-height:72px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ac)}
+.ph{display:flex;align-items:stretch;margin-top:6px}
+.ph span{display:flex;align-items:center;padding:0 12px;border:1.5px solid var(--line);border-right:0;border-radius:12px 0 0 12px;background:#fafaf9;color:var(--mute);font-weight:600}
+.ph input{margin-top:0;border-radius:0 12px 12px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.err{color:var(--bad);font-size:14px;font-weight:600;margin:0 0 10px;min-height:0}
+.err:empty{display:none}
+.fine{font-size:12.5px;color:var(--mute);margin:10px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer;text-decoration:none;min-height:48px;background:#efedea;color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.big{width:100%;font-size:18px;min-height:56px}
+.btn.primary{background:var(--ac);color:#fff}
+.btn.wa{background:var(--wa);color:#fff}
+.btn.ghost{background:transparent;border:1.5px solid var(--line)}
+.btn.sm{min-height:40px;padding:8px 12px;font-size:14px}
+.btn.done{background:#e7f5ec;color:var(--ok)}
+.btn.danger{color:var(--bad)}
+.ico{width:20px;height:20px;flex:none}
+.foot{text-align:center;font-size:13px;margin-top:20px}
+.foot a{color:var(--mute)}
+/* desk */
+.stats{display:flex;gap:8px;margin-bottom:14px}
+.stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:22px;line-height:1.1}
+.stat span{font-size:12.5px;color:var(--mute)}
+.serve{text-align:center;border:2px solid var(--ac)}
+.serve .lbl{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ac-dark)}
+.serve .tok{font-size:72px;font-weight:800;line-height:1;margin:8px 0 4px;letter-spacing:-.02em}
+.serve .nm{font-size:20px;font-weight:700}
+.serve .meta{color:var(--mute);font-size:14px;min-height:20px;margin-bottom:14px}
+.mute{color:var(--mute)}
+.row2{display:flex;gap:8px;margin-top:10px}
+.row2>*{flex:1}
+.notify{background:#f0fbf4;border-color:#bfe8cf}
+.nh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.nh b{font-size:16px}
+.x{border:0;background:transparent;font-size:24px;line-height:1;cursor:pointer;color:var(--mute);width:40px;height:40px}
+.notify .btn{width:100%;margin-top:8px;justify-content:flex-start;text-align:left}
+.q{list-style:none;margin:0;padding:0}
+.q li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.q li:first-child{border-top:0}
+.qt{font-size:22px;font-weight:800;min-width:52px;color:var(--ac-dark)}
+.qi{flex:1;min-width:0}
+.qn{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qm{font-size:13px;color:var(--mute)}
+.qa{display:flex;gap:4px}
+.ib{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;text-decoration:none;color:var(--ink);padding:0}
+.ib.wa{background:var(--wa);border-color:var(--wa);color:#fff}
+.ib:disabled{opacity:.3}
+.tag{font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;background:#efedea}
+.tag.ok{background:#e7f5ec;color:var(--ok)}
+.tag.bad{background:#fdecec;color:var(--bad)}
+details>summary{cursor:pointer;font-weight:700;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:" ▾";color:var(--mute)}
+details[open]>summary::after{content:" ▴"}
+.paste{margin-bottom:12px}
+.paste summary{font-size:14px;color:var(--ac-dark)}
+.empty{color:var(--mute);text-align:center;padding:10px 0}
+.pin{max-width:360px;margin:40px auto;text-align:center}
+.pin input{text-align:center;font-size:28px;letter-spacing:.4em}
+.dhead{background:var(--ac);color:#fff;padding:12px 0}
+.dhead .in{max-width:520px;margin:0 auto;padding:0 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dt{font-size:12.5px;opacity:.85;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.dn{font-size:18px;font-weight:800;line-height:1.2}
+.hbtns{display:flex;gap:6px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/*CONFIG_START*/
+const CONFIG = {
+  "clinicName": "Sharma Clinic",
+  "doctorName": "Dr. R. K. Sharma, MBBS",
+  "businessType": "clinic",
+  "timings": [
+    { "days": [1, 2, 3, 4, 5, 6], "from": "10:00", "to": "13:30" },
+    { "days": [1, 2, 3, 4, 5, 6], "from": "17:00", "to": "20:30" }
+  ],
+  "whatsapp": "919876543210",
+  "avgMinutes": 7,
+  "notifyAhead": 3,
+  "deskPin": "1234",
+  "defaultLang": "hi",
+  "accentColor": "#0f766e",
+  "mode": "local"
+};
+/*CONFIG_END*/
+
+(function () {
+'use strict';
+const C = CONFIG;
+const AVG = Math.max(1, Number(C.avgMinutes) || 7);
+const AHEAD = Math.max(1, Number(C.notifyAhead) || 3);
+const SLUG = String(C.clinicName || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'clinic';
+const NS = (C.__preview ? 'tokprev:' : 'tok:') + SLUG + ':';
+
+/* ---------- storage ---------- */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(NS + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(NS + k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(NS + k); } catch (e) {} }
+};
+
+/* ---------- words ---------- */
+const TYPES = {
+  clinic:  { en: ['patient', 'patients'], hi: ['मरीज़', 'मरीज़'] },
+  dentist: { en: ['patient', 'patients'], hi: ['मरीज़', 'मरीज़'] },
+  physio:  { en: ['patient', 'patients'], hi: ['मरीज़', 'मरीज़'] },
+  skin:    { en: ['patient', 'patients'], hi: ['मरीज़', 'मरीज़'] },
+  ca:      { en: ['client', 'clients'],   hi: ['क्लाइंट', 'क्लाइंट'] }
+};
+const S = {
+  en: {
+    other: 'हिंदी',
+    open: 'Open now', closed: 'Closed', opensAt: 'opens {when}', closesAt: 'till {time}',
+    everyday: 'Every day',
+    timings: 'Timings', bookTitle: 'Book your token',
+    bookSub: 'Skip the waiting room. Book from home and get your turn updates on WhatsApp.',
+    name: 'Your name', phone: 'WhatsApp number', reason: 'Reason (optional)', when: 'When would you like to come?',
+    earliest: 'Earliest available', bookBtn: 'Book on WhatsApp',
+    consent: 'By booking, you agree that {clinic} may message you on WhatsApp about this visit. Your details are used only for today\'s queue.',
+    how1: 'Fill your details', how2: 'Send the WhatsApp message', how3: 'Get your token & updates',
+    errName: 'Please enter your name', errPhone: 'Please enter a valid 10-digit mobile number',
+    today: 'Today', tomorrow: 'Tomorrow', morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening',
+    days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    deskLink: 'Reception login',
+    desk: 'Reception desk', pinTitle: 'Enter desk PIN', pinBtn: 'Open desk', pinWrong: 'Wrong PIN', back: '← Booking page',
+    nowServing: 'Now serving', nobody: 'No one yet', next: 'Next', callFirst: 'Call first {client}',
+    noshow: 'No-show', undo: 'Undo',
+    addTitle: 'New {client}', pasteLbl: 'Paste WhatsApp booking message',
+    pastePh: 'Paste the booking message here. Name and number fill in automatically.',
+    pName: 'Name', pPhone: 'Mobile (optional)', pNote: 'Note (optional)', give: 'Give token #{n}',
+    waiting: 'Waiting', none: 'No {clients} waiting', finished: 'Done & no-show',
+    ahead: '{n} ahead · ~{m} min', aheadNext: 'Next in line',
+    sendTitle: 'Send updates on WhatsApp', sent: 'opened ✓',
+    nTurn: 'Your turn → #{t} {name}', nSoon: '{a} ahead → #{t} {name}', nToken: 'Token → #{t} {name}',
+    noPhone: 'no number',
+    up: 'Move up', down: 'Move down', bringBack: 'Bring back', done: 'Done', noshowLbl: 'No-show',
+    servedToday: 'Served today', inQueue: 'Waiting', lastToken: 'Last token',
+    export: 'Export CSV', clear: 'Clear today', clearQ: 'Delete all of today\'s tokens? This cannot be undone.',
+    lock: 'Lock', msgLang: 'WhatsApp message language', tools: 'Day tools',
+    phoneInvalid: 'This mobile number looks wrong. Check it, or leave it empty.',
+    mBook: 'Hello, I would like a token 🙏\nName: {name}\nPhone: {phone}\nTime: {when}{reason}',
+    mReason: '\nReason: {reason}',
+    mToken: 'Hello {name}, your token at {clinic} is #{t}. {a} people are before you (about {m} min). We will message you when your turn is close. 🙏',
+    mTokenNext: 'Hello {name}, your token at {clinic} is #{t}. You are next, please come in. 🙏',
+    mSoon: 'Hello {name}, {a} people are before you at {clinic} (token #{t}). Please arrive in about {m} minutes.',
+    mNext: 'Hello {name}, you are next at {clinic} (token #{t}). Please be ready.',
+    mTurn: 'Hello {name}, it is your turn now at {clinic} (token #{t}). Please come in.'
+  },
+  hi: {
+    other: 'English',
+    open: 'अभी खुला है', closed: 'अभी बंद है', opensAt: '{when} खुलेगा', closesAt: '{time} तक',
+    everyday: 'हर दिन',
+    timings: 'समय', bookTitle: 'अपना टोकन बुक करें',
+    bookSub: 'वेटिंग रूम में घंटों बैठने की ज़रूरत नहीं। घर से बुक करें, अपनी बारी का अपडेट व्हाट्सएप पर पाएँ।',
+    name: 'आपका नाम', phone: 'व्हाट्सएप नंबर', reason: 'कारण (वैकल्पिक)', when: 'कब आना चाहेंगे?',
+    earliest: 'जल्द से जल्द', bookBtn: 'व्हाट्सएप पर बुक करें',
+    consent: 'बुक करके आप सहमति देते हैं कि {clinic} इस विज़िट के बारे में आपको व्हाट्सएप पर मैसेज कर सकता है। आपकी जानकारी सिर्फ़ आज की कतार के लिए इस्तेमाल होगी।',
+    how1: 'अपनी जानकारी भरें', how2: 'व्हाट्सएप मैसेज भेजें', how3: 'टोकन नंबर और अपडेट पाएँ',
+    errName: 'कृपया अपना नाम डालें', errPhone: 'कृपया सही 10 अंकों का मोबाइल नंबर डालें',
+    today: 'आज', tomorrow: 'कल', morning: 'सुबह', afternoon: 'दोपहर', evening: 'शाम',
+    days: ['रवि', 'सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि'],
+    deskLink: 'रिसेप्शन लॉगिन',
+    desk: 'रिसेप्शन डेस्क', pinTitle: 'डेस्क PIN डालें', pinBtn: 'डेस्क खोलें', pinWrong: 'गलत PIN', back: '← बुकिंग पेज',
+    nowServing: 'अभी अंदर', nobody: 'अभी कोई नहीं', next: 'अगला', callFirst: 'पहले {client} को बुलाएँ',
+    noshow: 'नहीं आए', undo: 'वापस लें',
+    addTitle: 'नया {client}', pasteLbl: 'व्हाट्सएप बुकिंग मैसेज पेस्ट करें',
+    pastePh: 'बुकिंग मैसेज यहाँ पेस्ट करें। नाम और नंबर अपने आप भर जाएँगे।',
+    pName: 'नाम', pPhone: 'मोबाइल (वैकल्पिक)', pNote: 'नोट (वैकल्पिक)', give: 'टोकन #{n} दें',
+    waiting: 'इंतज़ार में', none: 'कोई {clients} इंतज़ार में नहीं', finished: 'हो गए / नहीं आए',
+    ahead: 'आगे {n} · ~{m} मिनट', aheadNext: 'अगला नंबर',
+    sendTitle: 'व्हाट्सएप पर अपडेट भेजें', sent: 'खुला ✓',
+    nTurn: 'बारी आई → #{t} {name}', nSoon: 'आगे {a} → #{t} {name}', nToken: 'टोकन → #{t} {name}',
+    noPhone: 'नंबर नहीं',
+    up: 'ऊपर', down: 'नीचे', bringBack: 'वापस लाएँ', done: 'हो गया', noshowLbl: 'नहीं आए',
+    servedToday: 'आज देखे', inQueue: 'इंतज़ार में', lastToken: 'आखिरी टोकन',
+    export: 'CSV डाउनलोड', clear: 'आज का डेटा मिटाएँ', clearQ: 'आज के सारे टोकन मिटा दें? यह वापस नहीं होगा।',
+    lock: 'लॉक', msgLang: 'व्हाट्सएप मैसेज की भाषा', tools: 'दिन के टूल',
+    phoneInvalid: 'मोबाइल नंबर गलत लग रहा है। जाँच लें, या खाली छोड़ दें।',
+    mBook: 'नमस्ते, मुझे टोकन चाहिए 🙏\nनाम: {name}\nफ़ोन: {phone}\nसमय: {when}{reason}',
+    mReason: '\nकारण: {reason}',
+    mToken: 'नमस्ते {name}, {clinic} में आपका टोकन नंबर #{t} है। आपसे पहले {a} लोग हैं (लगभग {m} मिनट)। बारी पास आने पर हम आपको मैसेज करेंगे। 🙏',
+    mTokenNext: 'नमस्ते {name}, {clinic} में आपका टोकन नंबर #{t} है। अगला नंबर आपका है, कृपया आ जाइए। 🙏',
+    mSoon: 'नमस्ते {name}, {clinic} में आपसे पहले {a} लोग हैं (टोकन #{t})। कृपया लगभग {m} मिनट में आ जाइए।',
+    mNext: 'नमस्ते {name}, {clinic} में अगला नंबर आपका है (टोकन #{t})। कृपया तैयार रहें।',
+    mTurn: 'नमस्ते {name}, {clinic} में अब आपकी बारी है (टोकन #{t})। कृपया अंदर आइए।'
+  }
+};
+const okLang = l => (l === 'en' || l === 'hi') ? l : 'hi';
+let lang = okLang(store.get('lang', C.defaultLang));
+let msgLang = okLang(store.get('msgLang', C.defaultLang));
+
+function t(key, vars, L) {
+  L = L || lang;
+  const words = (TYPES[C.businessType] || TYPES.clinic)[L];
+  const all = Object.assign({ clinic: C.clinicName, client: words[0], clients: words[1] }, vars || {});
+  const s = S[L][key] != null ? S[L][key] : S.en[key];
+  return typeof s === 'string' ? s.replace(/\{(\w+)\}/g, (m, k) => all[k] != null ? all[k] : m) : s;
+}
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ---------- time & timings ---------- */
+const toMin = hm => { const p = String(hm).split(':').map(Number); return (p[0] || 0) * 60 + (p[1] || 0); };
+function fmtTime(min) {
+  let h = Math.floor(min / 60) % 24; const m = min % 60; const ap = h < 12 ? 'AM' : 'PM';
+  h = h % 12 || 12;
+  return h + (m ? ':' + String(m).padStart(2, '0') : '') + ' ' + ap;
+}
+const sessionKey = from => from < 12 * 60 ? 'morning' : from < 16 * 60 ? 'afternoon' : 'evening';
+function slotsOn(date) {
+  const d = date.getDay();
+  return (C.timings || []).filter(s => (s.days || []).includes(d))
+    .map(s => ({ from: toMin(s.from), to: toMin(s.to) })).filter(s => s.to > s.from)
+    .sort((a, b) => a.from - b.from);
+}
+const nowMin = d => d.getHours() * 60 + d.getMinutes();
+function openStatus(now) {
+  const nm = nowMin(now);
+  for (const s of slotsOn(now)) if (nm >= s.from && nm < s.to) return { open: true, until: s.to };
+  for (let i = 0; i < 8; i++) {
+    const d = new Date(now); d.setDate(now.getDate() + i);
+    for (const s of slotsOn(d)) if (i > 0 || s.from > nm) return { open: false, inDays: i, date: d, at: s.from };
+  }
+  return { open: false };
+}
+function dayLabel(days) {
+  const d = [...new Set(days)].sort((a, b) => a - b);
+  const names = t('days');
+  if (d.length === 7) return t('everyday');
+  const contiguous = d.every((v, i) => v === d[0] + i);
+  if (contiguous && d.length >= 3) return names[d[0]] + '–' + names[d[d.length - 1]];
+  return d.map(x => names[x]).join(', ');
+}
+function timingRows() {
+  const groups = new Map();
+  for (const s of (C.timings || [])) {
+    const key = [...new Set(s.days || [])].sort((a, b) => a - b).join(',');
+    if (!key) continue;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push([toMin(s.from), toMin(s.to)]);
+  }
+  return [...groups.entries()].map(([k, ranges]) => ({
+    days: dayLabel(k.split(',').map(Number)),
+    text: ranges.sort((a, b) => a[0] - b[0]).map(r => fmtTime(r[0]) + ' – ' + fmtTime(r[1])).join(', ')
+  }));
+}
+function statusText() {
+  const st = openStatus(new Date());
+  if (st.open) return { open: true, text: t('open') + ' · ' + t('closesAt', { time: fmtTime(st.until) }) };
+  if (st.date == null) return { open: false, text: t('closed') };
+  const time = fmtTime(st.at);
+  const when = st.inDays === 0 ? time : st.inDays === 1 ? t('tomorrow') + ' ' + time : t('days')[st.date.getDay()] + ' ' + time;
+  return { open: false, text: t('closed') + ' · ' + t('opensAt', { when }) };
+}
+function upcomingSlots() {
+  const now = new Date(); const nm = nowMin(now); const out = [];
+  for (let i = 0; i < 2; i++) {
+    const d = new Date(now); d.setDate(now.getDate() + i);
+    for (const s of slotsOn(d)) {
+      if (i === 0 && s.to <= nm) continue;
+      out.push((i === 0 ? t('today') : t('tomorrow')) + ' · ' + t(sessionKey(s.from)) + ' (' + fmtTime(s.from) + ' – ' + fmtTime(s.to) + ')');
+    }
+  }
+  return out;
+}
+
+/* ---------- phone & WhatsApp ---------- */
+function normPhone(p) {
+  let d = String(p || '').replace(/\D/g, '');
+  if (d.length === 11 && d[0] === '0') d = d.slice(1);
+  if (d.length === 12 && d.startsWith('91')) d = d.slice(2);
+  return /^[6-9]\d{9}$/.test(d) ? '91' + d : null;
+}
+const showPhone = p => p ? '+91 ' + p.slice(2, 7) + ' ' + p.slice(7) : '';
+const waLink = (num, text) => 'https://wa.me/' + num + '?text=' + encodeURIComponent(text);
+const WA_ICO = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C7 3 3 6.6 3 11c0 2.4 1.2 4.6 3.1 6L5.5 21l4-2.2c.8.2 1.6.3 2.5.3 5 0 9-3.6 9-8s-4-8-9-8zm-4 7h8v1.6H8V10zm0 3h5.5v1.6H8V13z"/></svg>';
+
+/* ---------- day state ---------- */
+const todayKey = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+let day = null, undoStack = [], notify = null; const sentSet = new Set();
+function loadDay() {
+  const k = todayKey();
+  day = store.get('day:' + k, null) || { date: k, seq: 0, tickets: [] };
+  undoStack = []; notify = null;
+  try {
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith(NS + 'day:') && key !== NS + 'day:' + k) localStorage.removeItem(key);
+    }
+  } catch (e) {}
+}
+const save = () => store.set('day:' + day.date, day);
+function mutate(fn) { undoStack.push(JSON.stringify(day)); if (undoStack.length > 40) undoStack.shift(); fn(); save(); }
+const serving = () => day.tickets.find(x => x.status === 'serving');
+const waitingList = () => day.tickets.filter(x => x.status === 'waiting');
+const byId = id => day.tickets.find(x => x.id === id);
+function aheadOf(tk) { const i = waitingList().indexOf(tk); return i < 0 ? 0 : i + (serving() ? 1 : 0); }
+function estMin(ahead) {
+  if (!ahead) return 0;
+  const s = serving();
+  let m = (ahead - (s ? 1 : 0)) * AVG;
+  if (s) m += Math.max(AVG - (Date.now() - (s.servedAt || Date.now())) / 60000, 1);
+  return Math.max(5, Math.ceil(m / 5) * 5);
+}
+function msgFor(tk, kind) {
+  const a = aheadOf(tk); const v = { name: tk.name, t: tk.t, a, m: estMin(a) };
+  if (kind === 'turn') return t('mTurn', v, msgLang);
+  if (kind === 'token') return t(a === 0 ? 'mTokenNext' : 'mToken', v, msgLang);
+  return t(a <= 1 ? 'mNext' : 'mSoon', v, msgLang);
+}
+const rid = () => Math.random().toString(36).slice(2, 10);
+
+function addTicket(name, phone, note) {
+  let tk;
+  mutate(() => {
+    day.seq += 1;
+    tk = { id: rid(), t: day.seq, name, phone: phone || '', note: note || '', status: 'waiting', addedAt: Date.now() };
+    day.tickets.push(tk);
+  });
+  notify = { items: [{ id: tk.id, kind: 'token' }] };
+}
+function advance(prevStatus) {
+  mutate(() => {
+    const s = serving(); const now = Date.now();
+    if (s) { s.status = prevStatus; s.doneAt = now; }
+    const w = waitingList();
+    if (w[0]) { w[0].status = 'serving'; w[0].servedAt = now; }
+  });
+  const items = []; const s = serving(); const w = waitingList();
+  if (s) items.push({ id: s.id, kind: 'turn' });
+  const target = w[AHEAD - 1];
+  if (target) items.push({ id: target.id, kind: 'status' });
+  notify = items.length ? { items } : null;
+}
+function moveTicket(id, dir) {
+  const w = waitingList(); const i = w.findIndex(x => x.id === id); const j = i + dir;
+  if (i < 0 || j < 0 || j >= w.length) return;
+  mutate(() => {
+    const a = day.tickets.indexOf(w[i]), b = day.tickets.indexOf(w[j]);
+    [day.tickets[a], day.tickets[b]] = [day.tickets[b], day.tickets[a]];
+  });
+}
+function bringBack(id) {
+  mutate(() => {
+    const tk = byId(id); if (!tk) return;
+    day.tickets.splice(day.tickets.indexOf(tk), 1);
+    tk.status = 'waiting'; delete tk.doneAt;
+    const first = day.tickets.findIndex(x => x.status === 'waiting');
+    if (first < 0) day.tickets.push(tk); else day.tickets.splice(first, 0, tk);
+  });
+}
+function parseBooking(txt) {
+  const out = {};
+  const nm = txt.match(/(?:name|नाम)\s*[:：-]\s*(.+)/i); if (nm) out.name = nm[1].trim();
+  const ph = txt.match(/(?:phone|mobile|फ़ोन|फोन)\s*[:：-]\s*([+\d][\d\s-]{8,})/i) || txt.match(/(\+?\d[\d\s-]{8,}\d)/);
+  if (ph) out.phone = ph[1].replace(/[^\d]/g, '');
+  const notes = [];
+  const tm = txt.match(/(?:time|समय)\s*[:：-]\s*(.+)/i); if (tm) notes.push(tm[1].trim());
+  const rs = txt.match(/(?:reason|कारण)\s*[:：-]\s*(.+)/i); if (rs) notes.push(rs[1].trim());
+  out.note = notes.join(' · ');
+  return out;
+}
+
+/* ---------- routing & rendering ---------- */
+const app = document.getElementById('app');
+let route = (location.hash || '').replace('#', '') || 'book';
+const unlocked = () => !C.deskPin || store.get('unlocked', false) === true;
+
+function setLang(l) { lang = l; store.set('lang', l); document.documentElement.lang = l; render(); }
+function render() {
+  document.documentElement.lang = lang;
+  if (route === 'desk') { if (unlocked()) renderDesk(); else renderPin(); }
+  else renderBook();
+}
+
+function renderBook() {
+  const slots = upcomingSlots();
+  app.innerHTML = `
+  <header class="hero"><div class="in">
+    <div class="topbar"><span class="badge" id="badge"></span><button class="chip" data-a="lang">${esc(t('other'))}</button></div>
+    <h1>${esc(C.clinicName)}</h1>
+    ${C.doctorName ? `<p class="doc">${esc(C.doctorName)}</p>` : ''}
+  </div></header>
+  <main class="wrap">
+    <section class="card">
+      <h2>${esc(t('bookTitle'))}</h2>
+      <p class="sub">${esc(t('bookSub'))}</p>
+      <ol class="steps"><li>${esc(t('how1'))}</li><li>${esc(t('how2'))}</li><li>${esc(t('how3'))}</li></ol>
+      <form id="bookForm" novalidate>
+        <label>${esc(t('name'))}<input name="name" autocomplete="name" maxlength="60"></label>
+        <label>${esc(t('phone'))}<div class="ph"><span>+91</span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14"></div></label>
+        <label>${esc(t('when'))}<select name="when"><option>${esc(t('earliest'))}</option>${slots.map(s => `<option>${esc(s)}</option>`).join('')}</select></label>
+        <label>${esc(t('reason'))}<input name="reason" maxlength="120"></label>
+        <p class="err" id="bookErr"></p>
+        <button class="btn wa big" type="submit">${WA_ICO}${esc(t('bookBtn'))}</button>
+        <p class="fine">${esc(t('consent'))}</p>
+      </form>
+    </section>
+    <section class="card">
+      <h2>${esc(t('timings'))}</h2>
+      <ul class="times">${timingRows().map(r => `<li><b>${esc(r.days)}</b><span>${esc(r.text)}</span></li>`).join('')}</ul>
+    </section>
+    <p class="foot"><a href="#desk">${esc(t('deskLink'))}</a></p>
+  </main>`;
+  updateBadge();
+  document.getElementById('bookForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const f = e.target; const err = document.getElementById('bookErr');
+    const name = f.name.value.trim(); const phone = normPhone(f.phone.value);
+    if (!name) { err.textContent = t('errName'); f.name.focus(); return; }
+    if (!phone) { err.textContent = t('errPhone'); f.phone.focus(); return; }
+    err.textContent = '';
+    const reason = f.reason.value.trim();
+    const msg = t('mBook', { name, phone: showPhone(phone), when: f.when.value, reason: reason ? t('mReason', { reason }) : '' });
+    const url = waLink(C.whatsapp, msg);
+    const w = window.open(url, '_blank', 'noopener');
+    if (!w) location.href = url;
+  });
+}
+function updateBadge() {
+  const b = document.getElementById('badge'); if (!b) return;
+  const st = statusText(); b.textContent = st.text; b.classList.toggle('open', st.open);
+}
+
+function renderPin() {
+  app.innerHTML = `
+  <main class="wrap"><div class="card pin">
+    <h2>${esc(t('pinTitle'))}</h2>
+    <p class="sub">${esc(C.clinicName)}</p>
+    <form id="pinForm"><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="PIN">
+    <p class="err" id="pinErr"></p>
+    <button class="btn primary big" type="submit">${esc(t('pinBtn'))}</button></form>
+    <p class="foot"><a href="#book">${esc(t('back'))}</a></p>
+  </div></main>`;
+  const pin = document.getElementById('pin'); pin.focus();
+  document.getElementById('pinForm').addEventListener('submit', e => {
+    e.preventDefault();
+    if (pin.value === String(C.deskPin)) { store.set('unlocked', true); render(); }
+    else { document.getElementById('pinErr').textContent = t('pinWrong'); pin.value = ''; pin.focus(); }
+  });
+}
+
+function renderDesk() {
+  app.innerHTML = `
+  <header class="dhead"><div class="in">
+    <div><div class="dt">${esc(t('desk'))}</div><div class="dn">${esc(C.clinicName)}</div></div>
+    <div class="hbtns"><button class="chip" data-a="lang">${esc(t('other'))}</button>${C.deskPin ? `<button class="chip" data-a="lock">${esc(t('lock'))}</button>` : ''}</div>
+  </div></header>
+  <main class="wrap">
+    <div class="stats" id="stats"></div>
+    <section class="card serve" id="serve"></section>
+    <div id="notify"></div>
+    <section class="card">
+      <h2>${esc(t('addTitle'))}</h2>
+      <form id="addForm" novalidate>
+        <details class="paste" id="pasteBox"><summary>${esc(t('pasteLbl'))}</summary><textarea id="paste" rows="3" placeholder="${esc(t('pastePh'))}"></textarea></details>
+        <div class="grid2">
+          <label>${esc(t('pName'))}<input name="name" maxlength="60" autocomplete="off"></label>
+          <label>${esc(t('pPhone'))}<input name="phone" type="tel" inputmode="numeric" maxlength="16" autocomplete="off"></label>
+        </div>
+        <label>${esc(t('pNote'))}<input name="note" maxlength="120" autocomplete="off"></label>
+        <p class="err" id="addErr"></p>
+        <button class="btn primary big" type="submit" id="giveBtn"></button>
+      </form>
+    </section>
+    <section class="card"><h2 id="waitTitle"></h2><ul class="q" id="wait"></ul></section>
+    <details class="card"><summary id="finTitle"></summary><ul class="q" id="fin" style="margin-top:10px"></ul></details>
+    <details class="card"><summary>${esc(t('tools'))}</summary>
+      <div style="margin-top:12px">
+        <label>${esc(t('msgLang'))}<select id="msgLang"><option value="hi"${msgLang === 'hi' ? ' selected' : ''}>हिंदी</option><option value="en"${msgLang === 'en' ? ' selected' : ''}>English</option></select></label>
+        <div class="row2"><button class="btn sm" data-a="csv">${esc(t('export'))}</button><button class="btn sm ghost danger" data-a="clear">${esc(t('clear'))}</button></div>
+        <p class="foot"><a href="#book">${esc(t('back'))}</a></p>
+      </div>
+    </details>
+  </main>`;
+
+  const f = document.getElementById('addForm');
+  document.getElementById('paste').addEventListener('input', e => {
+    const p = parseBooking(e.target.value);
+    if (p.name) f.name.value = p.name;
+    if (p.phone) f.phone.value = p.phone.slice(-10);
+    if (p.note) f.note.value = p.note;
+  });
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const err = document.getElementById('addErr');
+    const name = f.name.value.trim(); const raw = f.phone.value.trim();
+    if (!name) { err.textContent = t('errName'); f.name.focus(); return; }
+    const phone = raw ? normPhone(raw) : '';
+    if (raw && !phone) { err.textContent = t('phoneInvalid'); f.phone.focus(); return; }
+    err.textContent = '';
+    addTicket(name, phone, f.note.value.trim());
+    f.reset(); document.getElementById('paste').value = ''; document.getElementById('pasteBox').open = false;
+    updateDesk();
+    const n = document.getElementById('notify'); if (n.firstChild && n.scrollIntoView) n.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  document.getElementById('msgLang').addEventListener('change', e => { msgLang = okLang(e.target.value); store.set('msgLang', msgLang); updateDesk(); });
+  updateDesk();
+}
+
+function waBtn(tk, kind, cls, label) {
+  if (!tk.phone) return '';
+  const key = tk.id + ':' + kind;
+  return `<a class="${cls}${sentSet.has(key) ? ' done' : ''}" href="${esc(waLink(tk.phone, msgFor(tk, kind)))}" target="_blank" rel="noopener" data-a="sent" data-id="${esc(key)}" title="WhatsApp">${label}</a>`;
+}
+
+function updateDesk() {
+  if (!document.getElementById('serve')) return;
+  const s = serving(); const w = waitingList();
+  const finished = day.tickets.filter(x => x.status === 'done' || x.status === 'noshow');
+  const served = day.tickets.filter(x => x.status === 'done').length;
+
+  document.getElementById('stats').innerHTML =
+    `<div class="stat"><b>${served}</b><span>${esc(t('servedToday'))}</span></div>` +
+    `<div class="stat"><b>${w.length}</b><span>${esc(t('inQueue'))}</span></div>` +
+    `<div class="stat"><b>${day.seq ? '#' + day.seq : '–'}</b><span>${esc(t('lastToken'))}</span></div>`;
+
+  document.getElementById('serve').innerHTML = `
+    <div class="lbl">${esc(t('nowServing'))}</div>
+    ${s ? `<div class="tok">#${s.t}</div><div class="nm">${esc(s.name)}</div><div class="meta">${esc([showPhone(s.phone), s.note].filter(Boolean).join(' · '))}</div>`
+        : `<div class="tok mute">–</div><div class="nm mute">${esc(t('nobody'))}</div><div class="meta"></div>`}
+    <button class="btn primary big" data-a="next"${!s && !w.length ? ' disabled' : ''}>${esc(s || !w.length ? t('next') : t('callFirst'))} ▶</button>
+    <div class="row2">
+      <button class="btn ghost sm" data-a="noshow"${s ? '' : ' disabled'}>${esc(t('noshow'))}</button>
+      <button class="btn ghost sm" data-a="undo"${undoStack.length ? '' : ' disabled'}>↶ ${esc(t('undo'))}</button>
+      ${s ? waBtn(s, 'turn', 'btn wa sm', WA_ICO + 'WhatsApp') : ''}
+    </div>`;
+
+  const nEl = document.getElementById('notify');
+  const items = notify ? notify.items.map(it => ({ it, tk: byId(it.id) })).filter(x => x.tk && x.tk.phone) : [];
+  nEl.innerHTML = items.length ? `<section class="card notify">
+    <div class="nh"><b>${esc(t('sendTitle'))}</b><button class="x" data-a="dismiss" aria-label="Close">×</button></div>
+    ${items.map(({ it, tk }) => {
+      const label = it.kind === 'turn' ? t('nTurn', { t: tk.t, name: tk.name }) : it.kind === 'token' ? t('nToken', { t: tk.t, name: tk.name }) : t('nSoon', { a: aheadOf(tk), t: tk.t, name: tk.name });
+      const key = tk.id + ':' + it.kind;
+      return waBtn(tk, it.kind, 'btn wa', WA_ICO + '<span>' + esc(label) + (sentSet.has(key) ? ' · ' + esc(t('sent')) : '') + '</span>');
+    }).join('')}
+  </section>` : '';
+
+  document.getElementById('giveBtn').textContent = t('give', { n: day.seq + 1 });
+  document.getElementById('waitTitle').textContent = t('waiting') + ' (' + w.length + ')';
+  document.getElementById('wait').innerHTML = w.length ? w.map((tk, i) => {
+    const a = aheadOf(tk);
+    const info = a <= (s ? 1 : 0) ? t('aheadNext') : t('ahead', { n: a, m: estMin(a) });
+    return `<li><div class="qt">#${tk.t}</div>
+      <div class="qi"><div class="qn">${esc(tk.name)}</div><div class="qm">${esc(info)}${tk.phone ? '' : ' · ' + esc(t('noPhone'))}${tk.note ? ' · ' + esc(tk.note) : ''}</div></div>
+      <div class="qa">${waBtn(tk, 'status', 'ib wa', WA_ICO)}
+        <button class="ib" data-a="up" data-id="${tk.id}" title="${esc(t('up'))}"${i === 0 ? ' disabled' : ''}>↑</button>
+        <button class="ib" data-a="down" data-id="${tk.id}" title="${esc(t('down'))}"${i === w.length - 1 ? ' disabled' : ''}>↓</button>
+        <button class="ib" data-a="skip" data-id="${tk.id}" title="${esc(t('noshowLbl'))}">✕</button></div></li>`;
+  }).join('') : `<li class="empty">${esc(t('none'))}</li>`;
+
+  document.getElementById('finTitle').textContent = t('finished') + ' (' + finished.length + ')';
+  document.getElementById('fin').innerHTML = finished.slice().sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0)).map(tk => `<li><div class="qt">#${tk.t}</div>
+    <div class="qi"><div class="qn">${esc(tk.name)}</div><div class="qm"><span class="tag ${tk.status === 'done' ? 'ok' : 'bad'}">${esc(tk.status === 'done' ? t('done') : t('noshowLbl'))}</span></div></div>
+    <button class="btn sm ghost" data-a="back" data-id="${tk.id}">${esc(t('bringBack'))}</button></li>`).join('');
+}
+
+function exportCsv() {
+  const fmt = ms => ms ? new Date(ms).toTimeString().slice(0, 5) : '';
+  const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const rows = [['Token', 'Name', 'Phone', 'Note', 'Status', 'Added', 'Called', 'Finished']]
+    .concat(day.tickets.slice().sort((a, b) => a.t - b.t).map(x => ['#' + x.t, x.name, showPhone(x.phone), x.note, x.status, fmt(x.addedAt), fmt(x.servedAt), fmt(x.doneAt)]));
+  const blob = new Blob(['﻿' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = SLUG + '-' + day.date + '.csv';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const a = b.dataset.a, id = b.dataset.id;
+  switch (a) {
+    case 'lang': setLang(lang === 'hi' ? 'en' : 'hi'); return;
+    case 'lock': store.del('unlocked'); render(); return;
+    case 'sent': sentSet.add(id); setTimeout(updateDesk, 300); return;
+    case 'next': advance('done'); break;
+    case 'noshow': advance('noshow'); break;
+    case 'undo': { const s = undoStack.pop(); if (s) { day = JSON.parse(s); save(); notify = null; } break; }
+    case 'dismiss': notify = null; break;
+    case 'up': moveTicket(id, -1); break;
+    case 'down': moveTicket(id, 1); break;
+    case 'skip': mutate(() => { const tk = byId(id); if (tk) { tk.status = 'noshow'; tk.doneAt = Date.now(); } }); break;
+    case 'back': bringBack(id); break;
+    case 'csv': exportCsv(); return;
+    case 'clear': if (confirm(t('clearQ'))) { day = { date: todayKey(), seq: 0, tickets: [] }; save(); undoStack = []; notify = null; } break;
+    default: return;
+  }
+  updateDesk();
+});
+
+window.addEventListener('hashchange', () => { route = (location.hash || '').replace('#', '') || 'book'; render(); });
+setInterval(() => {
+  if (todayKey() !== day.date) { loadDay(); if (route === 'desk') render(); }
+  if (route === 'desk') updateDesk(); else updateBadge();
+}, 30000);
+
+/* ---------- hooks for the generator preview / demo ---------- */
+window.TokenApp = {
+  show(v) { route = v; if (!C.__preview) location.hash = v; render(); },
+  unlock() { store.set('unlocked', true); render(); },
+  loadDemo() {
+    const names = ['Ramesh Kumar', 'Sunita Devi', 'Amit Verma', 'Priya Singh', 'Mohd. Arif', 'Kavita Sharma', 'Rahul Gupta', 'Neha Yadav'];
+    const now = Date.now(); const p = C.whatsapp || '';
+    day = { date: todayKey(), seq: names.length, tickets: names.map((n, i) => ({
+      id: rid(), t: i + 1, name: n, phone: p, note: '', addedAt: now - (60 - i * 5) * 60000,
+      status: i < 2 ? 'done' : i === 2 ? 'serving' : 'waiting',
+      servedAt: i <= 2 ? now - (25 - i * 10) * 60000 : undefined, doneAt: i < 2 ? now - (20 - i * 10) * 60000 : undefined
+    })) };
+    save(); undoStack = []; notify = null; render();
+  }
+};
+
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && window.top === window.self && !C.__preview) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+document.documentElement.style.setProperty('--ac', C.accentColor || '#0f766e');
+loadDay();
+render();
+})();
+</script>
+</body>
+</html>
