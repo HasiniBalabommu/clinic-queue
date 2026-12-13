@@ -1,11 +1,5 @@
 [
   {
-    "username": "owner",
-    "name": "Clinic owner",
-    "role": "admin",
-    "hash": "341c26a5adf83edf6777c3df3be5ff3a:cb77611b8f325d2bfe9d7f36410d46ddd40cf356ec4d63e703d08a663b21cc7649ae57f58a5b665055c4f367065a02948ac7ff8ab5b00fd597483b49276b1325"
-  },
-  {
     "username": "reception",
     "name": "Reception",
     "role": "reception",

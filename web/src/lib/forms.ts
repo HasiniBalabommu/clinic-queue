@@ -30,7 +30,7 @@ export const loginEmail = z.string().trim().toLowerCase().pipe(z.email('Please e
 export const signupForm = z.object({ email: loginEmail, password }).extend(profileForm.shape);
 export const staffForm = z.object({
   name: personName, username: z.string().trim().toLowerCase().regex(/^[a-z0-9][a-z0-9._-]{2,29}$/, 'Use 3 to 30 letters, numbers, dots or dashes for the username.'), password,
-  role: z.enum(['admin', 'reception', 'doctor']), regNo: z.string().trim().max(40).default('')
+  role: z.enum(['reception', 'doctor']), regNo: z.string().trim().max(40).default('')
 });
 export const rxForm = z.object({
   appointmentId: uuid, diagnosis: z.string().trim().max(500), advice: z.string().trim().max(2000), followUp: z.string().trim().max(100),

@@ -12,7 +12,7 @@ const noDemo = async (clinicId: string) => {
   const [c] = await db.select().from(clinics).where(eq(clinics.id, clinicId));
   if (c.isDemo) throw new AppError(403, 'demo', 'Staff changes are switched off in the demo.', 'डेमो में स्टाफ़ बदलना बंद है।');
 };
-export const POST = api({ who: ['admin'], body: staffForm }, async ({ staff, body: b }) => {
+export const POST = api({ who: ['doctor'], body: staffForm }, async ({ staff, body: b }) => {
   await noDemo(staff.clinicId);
   const hash = await hashPassword(b.password);
   try {
@@ -27,7 +27,7 @@ export const POST = api({ who: ['admin'], body: staffForm }, async ({ staff, bod
   await log(staff.clinicId, staffName(staff), 'added staff', `${b.name} (${b.role})`);
 });
 /** Switches a staff login on or off, or gives it a new password. Either way its open screens are logged out. */
-export const PATCH = api({ who: ['admin'], body: z.union([z.object({ id: uuid, password }), z.object({ id: uuid, active: z.boolean() })]) }, async ({ staff, body }) => {
+export const PATCH = api({ who: ['doctor'], body: z.union([z.object({ id: uuid, password }), z.object({ id: uuid, active: z.boolean() })]) }, async ({ staff, body }) => {
   await noDemo(staff.clinicId);
   const [s] = await db.select().from(staffTable).where(and(eq(staffTable.id, body.id), eq(staffTable.clinicId, staff.clinicId)));
   if (!s) throw notFound();

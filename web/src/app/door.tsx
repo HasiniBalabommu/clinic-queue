@@ -22,11 +22,11 @@ export function PatientTabs({ now }: { now: 'login' | 'signup' }) {
 /** Patients log in with their email, clinic staff with the username they were given. */
 export function Login({ clinic }: { clinic?: boolean }) {
   const { t, refresh } = useApp(), { busy, err, act, setErr } = useAct(); useGoHome();
-  const off = t('This login has been switched off. Please ask the clinic owner.', 'यह लॉगिन बंद कर दिया गया है। कृपया क्लिनिक मालिक से पूछें।');
-  const forgot: ReactNode = clinic ? t('Forgot it? The clinic owner can give you a new password.', 'भूल गए? क्लिनिक मालिक आपको नया पासवर्ड दे सकते हैं।') : t('Forgot your password? Ask the clinic. After checking who you are, they can give you a new one.', 'पासवर्ड भूल गए? क्लिनिक से कहें। पहचान जाँचकर वे नया पासवर्ड दे सकते हैं।');
+  const off = t('This login has been switched off. Please ask the doctor.', 'यह लॉगिन बंद कर दिया गया है। कृपया डॉक्टर से पूछें।');
+  const forgot: ReactNode = clinic ? t('Forgot it? The doctor can give you a new password in Clinic settings.', 'भूल गए? डॉक्टर क्लिनिक सेटिंग में आपको नया पासवर्ड दे सकते हैं।') : t('Forgot your password? Ask the clinic. After checking who you are, they can give you a new one.', 'पासवर्ड भूल गए? क्लिनिक से कहें। पहचान जाँचकर वे नया पासवर्ड दे सकते हैं।');
   return <main className="narrow">
     <h1>{clinic ? t('Clinic login', 'क्लिनिक लॉगिन') : t('Patient login', 'मरीज़ लॉगिन')}</h1>
-    {clinic ? <p>{t('For reception, doctors and the clinic owner.', 'रिसेप्शन, डॉक्टर और क्लिनिक मालिक के लिए।')}</p> : <PatientTabs now="login" />}
+    {clinic ? <p>{t('For reception and doctors.', 'रिसेप्शन और डॉक्टर के लिए।')}</p> : <PatientTabs now="login" />}
     <form noValidate onSubmit={e => {
       e.preventDefault(); const f = new FormData(e.currentTarget), who = String(f.get('who')).trim().toLowerCase(), password = String(f.get('password'));
       if (!who || !password) return setErr(clinic ? t('Enter your username and password.', 'यूज़रनेम और पासवर्ड डालें।') : t('Enter your email and password.', 'ईमेल और पासवर्ड डालें।'));
@@ -38,6 +38,6 @@ export function Login({ clinic }: { clinic?: boolean }) {
       <p className="hint" style={{ marginTop: 14 }}>{forgot}</p>
     </form>
     <p>{clinic ? <Link href="/login">{t('I am a patient', 'मैं मरीज़ हूँ')}</Link> : <Link href="/clinic/login">{t('I work at the clinic', 'मैं क्लिनिक में काम करता/करती हूँ')}</Link>}</p>
-    <div className="panel"><h2>{t('Just looking?', 'सिर्फ़ देखना है?')}</h2><p>{t('See it as a patient, receptionist, doctor or clinic owner. No signup needed.', 'मरीज़, रिसेप्शन, डॉक्टर या मालिक की तरह देखें। साइन अप ज़रूरी नहीं।')}</p><DemoButton as={clinic ? 'reception' : 'patient'} className="btn slip sm">{t('Try the demo', 'डेमो देखें')}</DemoButton></div>
+    <div className="panel"><h2>{t('Just looking?', 'सिर्फ़ देखना है?')}</h2><p>{t('See it as a patient, receptionist or doctor. No signup needed.', 'मरीज़, रिसेप्शन या डॉक्टर की तरह देखें। साइन अप ज़रूरी नहीं।')}</p><DemoButton as={clinic ? 'reception' : 'patient'} className="btn slip sm">{t('Try the demo', 'डेमो देखें')}</DemoButton></div>
   </main>;
 }

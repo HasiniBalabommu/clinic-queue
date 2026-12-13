@@ -6,7 +6,7 @@ import type { Lang } from '@/lib/words';
 
 export type Person = { id: string; name: string; age: number; relation: string };
 export type MeData = {
-  email: string; role: 'admin' | 'reception' | 'doctor' | null; staffName: string | null; demo: boolean; unread: number; pushKey: string | null;
+  email: string; role: 'reception' | 'doctor' | null; staffName: string | null; demo: boolean; unread: number; pushKey: string | null;
   clinic: { name: string; address: string; phone: string; email: string; lat: number; lng: number; hours: { days: number[]; from: string; to: string }[]; alertAhead: number };
   profile: { name: string; mobile: string; travelMinutes: number; address: string; lat: number; lng: number } | null; people: Person[];
 };
@@ -46,7 +46,7 @@ export function Providers({ start, children }: { start: Lang; children: ReactNod
   return <C.Provider value={{ lang, setLang, t, me, refresh, errText }}><Frame>{children}</Frame></C.Provider>;
 }
 
-export const homeFor = (m: MeData | null) => !m ? '/login' : m.role === 'doctor' ? '/doctor' : m.role === 'admin' ? '/admin' : m.role ? '/desk' : m.profile ? '/home' : '/';
+export const homeFor = (m: MeData | null) => !m ? '/login' : m.role === 'doctor' ? '/doctor' : m.role ? '/desk' : m.profile ? '/home' : '/';
 
 /** Logged in: a sidebar with the menu and the clinic's contact details. On phones it opens from the Menu button. */
 function Frame({ children }: { children: ReactNode }) {
@@ -61,8 +61,7 @@ function Frame({ children }: { children: ReactNode }) {
   if (path === '/board') return children;
   const home = homeFor(me ?? null), dash: [string, string] = [home, t('Dashboard', 'डैशबोर्ड')], desk: [string, string] = ['/desk', t('Reception', 'रिसेप्शन')], tv: [string, string] = ['/board', t('TV screen', 'टीवी स्क्रीन')];
   const links: [string, string][] = !me ? []
-    : me.role === 'admin' ? [dash, desk, ['/settings', t('Clinic settings', 'क्लिनिक सेटिंग')], tv]
-    : me.role === 'doctor' ? [dash, desk, tv] : me.role ? [dash, tv]
+    : me.role === 'doctor' ? [['/doctor', t('My patients', 'मेरे मरीज़')], desk, ['/today', t('Clinic today', 'आज क्लिनिक')], ['/settings', t('Clinic settings', 'क्लिनिक सेटिंग')]] : me.role ? [dash, tv]
     : me.profile ? [dash, ['/book', t('Book a visit', 'विज़िट बुक करें')], ['/visits', t('Visits', 'विज़िट')], ['/alerts', t('Alerts', 'सूचनाएँ')], ['/account', t('Account', 'खाता')]] : [];
   const out = async () => { await call('/api/auth/sign-out', 'POST', {}).catch(() => {}); location.href = '/'; };
   const language = <button className="plain" lang={lang === 'hi' ? 'en' : 'hi'} onClick={() => setLang(lang === 'hi' ? 'en' : 'hi')}>{lang === 'hi' ? 'English' : 'हिंदी'}</button>;
@@ -77,7 +76,7 @@ function Frame({ children }: { children: ReactNode }) {
     {open && <div className="shade" onClick={() => setOpen(false)} />}
     <aside ref={side} id="side" className={'side on-dark' + (open ? ' open' : '')}>
       <div className="row apart"><Link className="brand" href={home}>{me.clinic.name}</Link><button className="plain close" onClick={() => { setOpen(false); menu.current?.focus(); }}>{t('Close', 'बंद करें')}</button></div>
-      <nav aria-label={t('Main', 'मुख्य')}>{links.map(([h, l]) => <Link key={h} href={h} aria-current={path === h ? 'page' : undefined}>{l}{h === '/alerts' && count}</Link>)}</nav>
+      <nav aria-label={t('Main', 'मुख्य')}>{links.map(([h, l]) => <Link key={h} href={h} target={h === '/board' ? '_blank' : undefined} aria-current={path === h ? 'page' : undefined}>{l}{h === '/alerts' && count}</Link>)}</nav>
       <Contact c={me.clinic} />
       <div className="end"><span className="wide-only">{language}</span><button className="plain" onClick={out}>{t('Log out', 'लॉग आउट')}</button></div>
     </aside>
@@ -92,7 +91,7 @@ function Contact({ c }: { c: MeData['clinic'] }) {
 }
 function DemoBar() {
   const { t, me } = useApp();
-  const now = me!.role ?? 'patient', names = { patient: t('Patient', 'मरीज़'), reception: t('Reception', 'रिसेप्शन'), doctor: t('Doctor', 'डॉक्टर'), admin: t('Clinic owner', 'क्लिनिक मालिक') };
+  const now = me!.role ?? 'patient', names = { patient: t('Patient', 'मरीज़'), reception: t('Reception', 'रिसेप्शन'), doctor: t('Doctor', 'डॉक्टर') };
   return <div className="demo"><div className="in"><b>{t('View as', 'इनकी तरह देखें')}</b>
     {(Object.keys(names) as (keyof typeof names)[]).map(r => <DemoButton key={r} as={r} pressed={r === now}>{names[r]}</DemoButton>)}
     <span>{t('Demo. All people here are made up.', 'डेमो। यहाँ सभी लोग काल्पनिक हैं।')}</span></div></div>;
@@ -107,7 +106,7 @@ export function DemoButton({ as, pressed, className, children }: { as: string; p
 }
 
 /** Sends people to the right page if this one is not for them. Returns the person once known. */
-export function useOnly(who: 'patient' | 'doctor' | 'admin' | 'staff' | 'user') {
+export function useOnly(who: 'patient' | 'doctor' | 'staff' | 'user') {
   const { me } = useApp(), router = useRouter();
   const ok = !!me && (who === 'user' || (who === 'patient' ? Boolean(me.profile) : who === 'staff' ? Boolean(me.role) : me.role === who));
   useEffect(() => { if (me !== undefined && !ok) router.replace(!me && who !== 'user' && who !== 'patient' ? '/clinic/login' : homeFor(me)); }, [me, ok, who, router]);

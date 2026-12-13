@@ -1,8 +1,8 @@
 'use client';
 import { Err, Loading, clock, dayName, useApp, useLive, useOnly } from '../ui';
 
-export default function Admin() {
-  const { t, lang, errText } = useApp(), me = useOnly('admin'), d = useLive<any>(me ? '/api/admin' : null, 20);
+export default function Today() {
+  const { t, lang, errText } = useApp(), me = useOnly('doctor'), d = useLive<any>(me ? '/api/clinic' : null, 20);
   if (d.err && !d.data) return <main><Err text={errText(d.err)} /></main>; if (!me || !d.data) return <Loading />;
   const { stats: s, events } = d.data, n = (v: number | null) => v === null ? '–' : `${v} ${t('min', 'मिनट')}`;
   return <main><h1>{t('Clinic today', 'आज क्लिनिक')}</h1>

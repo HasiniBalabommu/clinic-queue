@@ -23,7 +23,7 @@ export async function whoIs(headers: Headers): Promise<Me | null> {
   const s = await auth.api.getSession({ headers });
   if (!s) return null;
   const [st] = await db.select().from(staff).where(eq(staff.userId, s.user.id));
-  if (st && !st.active) return null; // switched off by the owner
+  if (st && !st.active) return null; // switched off by the doctor
   const [p] = await db.select().from(profiles).where(eq(profiles.userId, s.user.id));
   return { id: s.user.id, email: s.user.email, staff: st ?? null, profile: p ?? null };
 }

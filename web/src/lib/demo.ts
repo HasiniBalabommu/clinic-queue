@@ -9,7 +9,7 @@ import { evaluate, nameKey, reasonKey } from './queue';
 import { addDays, istNow } from './time';
 import { travelMinutes } from './travel';
 
-export const DEMO_ROLES = ['patient', 'reception', 'doctor', 'admin'] as const;
+export const DEMO_ROLES = ['patient', 'reception', 'doctor'] as const;
 export type DemoRole = typeof DEMO_ROLES[number];
 const mail = (role: DemoRole, clinicId: string) => `${role}.${clinicId}@demo.invalid`;
 /** Demo logins are made and used only by this server. Their password is worked out from its secret, never shown or stored. */
@@ -29,12 +29,12 @@ export async function createDemo(now = new Date()) {
       name: 'Sunrise Family Clinic', address: 'Pondy Bazaar, T. Nagar, Chennai 600017', phone: '044 0000 0000', email: 'hello@sunrise.example', lat: 13.0405, lng: 80.2337, isDemo: true, avgMinutes: 8,
       hours: [{ days: [0, 1, 2, 3, 4, 5, 6], from: hm(from), to: hm(to) }]
     }).returning();
-    const names = { patient: 'Asha Rao', reception: 'Meena', doctor: 'Dr. Arjun Nair', admin: 'Clinic owner' };
+    const names = { patient: 'Asha Rao', reception: 'Meena', doctor: 'Dr. Arjun Nair' };
     const ids = Object.fromEntries(DEMO_ROLES.map(r => [r, randomUUID()])) as Record<DemoRole, string>;
     await tx.insert(user).values(DEMO_ROLES.map(r => ({ id: ids[r], name: names[r], email: mail(r, c.id) })));
     const password = await hashPassword(secret(c.id));
     await tx.insert(account).values(DEMO_ROLES.map(r => ({ id: randomUUID(), accountId: ids[r], providerId: 'credential', userId: ids[r], password })));
-    await tx.insert(staff).values((['reception', 'doctor', 'admin'] as const).map(r => ({ clinicId: c.id, userId: ids[r], name: names[r], role: r, regNo: r === 'doctor' ? 'DEMO-0000' : '' })));
+    await tx.insert(staff).values((['reception', 'doctor'] as const).map(r => ({ clinicId: c.id, userId: ids[r], name: names[r], role: r, regNo: r === 'doctor' ? 'DEMO-0000' : '' })));
     const place = { address: '12, Luz Church Road, Mylapore, Chennai', lat: 13.0339, lng: 80.2676 };
     await tx.insert(profiles).values({ userId: ids.patient, clinicId: c.id, name: names.patient, mobile: '9000000001', consentAt: now, travelMinutes: travelMinutes(place, c), locationEnc: seal(place, 'place:' + ids.patient) });
 

@@ -21,7 +21,7 @@ In the `web` folder, delete `scripts/first-logins.json` if it came with the code
 npm run logins
 ```
 
-It makes usernames and strong passwords for the owner, reception and the doctor, and saves them in `clinic-logins.txt`, two folders up, outside the project. `scripts/first-logins.json` gets only scrypt hashes, which can't be turned back into passwords. The first deployment adds these logins to the database. After that, change passwords on the site.
+It makes usernames and strong passwords for reception and the doctor, and saves them in `clinic-logins.txt`, two folders up, outside the project. `scripts/first-logins.json` gets only scrypt hashes, which can't be turned back into passwords. The first deployment adds these logins to the database. After that, change passwords on the site.
 
 ## 3. Keys
 
@@ -56,9 +56,9 @@ Create a repository and push the project. `.env.local` and `.data` are already l
 
 ## 6. First login
 
-1. Open the site, choose **Clinic staff**, then **Log in**, and use the owner's username and password from step 2. You land on the Dashboard.
+1. Open the site, choose **Clinic staff**, then **Log in**, and use the doctor's username and password from step 2.
 2. Open **Clinic settings**. Change the sample name, address, phone, email, map pin and hours. The phone and email there are placeholders.
-3. Give reception and the doctor their usernames and passwords. Add more staff, or change any password, in **Clinic settings**.
+3. Give reception its username and password. Add more staff, or change any password, in **Clinic settings**.
 4. From a phone, sign up under **Patients**, book, and turn on notifications.
 
 ## 7. Alerts when nobody has the site open (optional)

@@ -17,7 +17,7 @@ export async function POST(req: Request) {
       await limit('login', who + '|' + ipOf(req), 10, 900); await limit('login-all', who, 150, 900);
     }
     if (path === 'change-password') {
-      const me = await whoIs(req.headers); // clinic logins are shared, so only the owner changes those, in Clinic settings
+      const me = await whoIs(req.headers); // clinic logins are shared, so only the doctor changes those, in Clinic settings
       if (!me) throw new AppError(401, 'login', 'Please log in.', 'कृपया लॉगिन करें।');
       if (!me.profile || me.email.endsWith('.invalid')) throw forbidden();
     }

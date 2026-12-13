@@ -77,7 +77,7 @@ export const clinics = pgTable('clinics', {
   createdAt: at('created_at').notNull().defaultNow()
 });
 
-export type Role = 'admin' | 'reception' | 'doctor';
+export type Role = 'reception' | 'doctor';
 export const staff = pgTable('staff', {
   id: id(),
   clinicId: uuid('clinic_id').notNull().references(() => clinics.id, { onDelete: 'cascade' }),

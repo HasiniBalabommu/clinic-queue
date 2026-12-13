@@ -27,7 +27,7 @@ async function signUp(p: Page, email: string, name: string, mobile: string) {
 }
 
 test.describe.serial('a day at the clinic', () => {
-  let asha: Page, ravi: Page, owner: Page, desk: Page, doc: Page, rxId = '', booking = '';
+  let asha: Page, ravi: Page, boss: Page, desk: Page, doc: Page, rxId = '', booking = '';
 
   test('a patient signs up, adds a child and books both', async () => {
     asha = await newPage(true); await asha.goto('/'); await asha.getByRole('link', { name: 'Sign up: Patients' }).click(); await expect(asha.getByRole('heading', { name: 'Patient sign-up' })).toBeVisible();
@@ -62,21 +62,22 @@ test.describe.serial('a day at the clinic', () => {
     await login(asha, 'ASHA@test.dev'); await expect(asha).toHaveURL(/home/);
     await asha.goto('/account'); await expect(asha.getByLabel('Home address')).toHaveValue('12 Secret Lane, Rohini'); await expect(asha.getByText('Kabir Verma')).toBeVisible(); await asha.goto('/home');
   });
-  test('the owner adds staff', async () => {
-    owner = await newPage(); await staffLogin(owner, 'owner'); await expect(owner).toHaveURL(/admin/);
-    await owner.getByRole('link', { name: 'Clinic settings' }).click(); await owner.getByLabel('Phone', { exact: true }).fill('044 1111 0000'); await owner.getByRole('button', { name: 'Save settings' }).click(); await expect(owner.getByText('Saved.')).toBeVisible();
-    await expect(owner.locator('aside').getByText('044 1111 0000')).toBeVisible();
-    const f = owner.locator('form', { hasText: 'Add staff' }), add = async () => { await f.getByLabel('Name', { exact: true }).fill('Dr. Sen'); await f.getByRole('textbox', { name: /^Password/ }).fill(PASS); await f.getByLabel('Job').selectOption('doctor'); await f.getByRole('button', { name: 'Add' }).click(); };
-    await f.getByLabel('Username').fill('doctor'); await add(); await expect(owner.getByText('This username is already taken')).toBeVisible();
-    await f.getByLabel('Username').fill('Dr.Sen'); await add(); await expect(owner.getByText('Username: dr.sen')).toBeVisible();
+  test('the doctor adds staff', async () => {
+    boss = await newPage(); await staffLogin(boss, 'doctor'); await expect(boss).toHaveURL(/doctor/);
+    await boss.getByRole('link', { name: 'Clinic settings' }).click(); await boss.getByLabel('Phone', { exact: true }).fill('044 1111 0000'); await boss.getByRole('button', { name: 'Save settings' }).click(); await expect(boss.getByText('Saved.')).toBeVisible();
+    await expect(boss.locator('aside').getByText('044 1111 0000')).toBeVisible();
+    const f = boss.locator('form', { hasText: 'Add staff' }), add = async () => { await f.getByLabel('Name', { exact: true }).fill('Dr. Sen'); await f.getByRole('textbox', { name: /^Password/ }).fill(PASS); await f.getByLabel('Job').selectOption('doctor'); await f.getByRole('button', { name: 'Add' }).click(); };
+    await f.getByLabel('Username').fill('doctor'); await add(); await expect(boss.getByText('This username is already taken')).toBeVisible();
+    await f.getByLabel('Username').fill('Dr.Sen'); await add(); await expect(boss.getByText('Username: dr.sen')).toBeVisible();
+    expect((await post(boss.request, '/api/clinic/staff', { name: 'Old Role', username: 'owner', password: PASS, role: 'admin' })).status()).toBe(400); // there is no owner any more
   });
-  test('the owner changes and stops a staff login', async () => {
+  test('the doctor changes and stops a staff login', async () => {
     doc = await newPage(); await staffLogin(doc, 'dr.sen', PASS); await expect(doc).toHaveURL(/doctor/);
-    const row = owner.locator('li', { hasText: 'dr.sen' });
+    const row = boss.locator('li', { hasText: 'dr.sen' });
     await row.getByRole('button', { name: 'Stop access' }).click(); await row.getByRole('button', { name: 'Yes, stop access' }).click(); await expect(row.getByText('no access')).toBeVisible();
     expect((await doc.request.get('/api/desk')).status()).toBe(401); await staffLogin(doc, 'dr.sen', PASS); await expect(doc.getByText('This login has been switched off')).toBeVisible(); expect((await doc.request.get('/api/desk')).status()).toBe(401);
     await row.getByRole('button', { name: 'Give access' }).click(); await expect(row.getByText('no access')).toHaveCount(0);
-    await row.getByRole('button', { name: 'New password' }).click(); await row.getByRole('textbox', { name: /^New password for/ }).fill('a brand new one'); await row.getByRole('button', { name: 'Save password' }).click(); await expect(owner.getByText('Dr. Sen has a new password')).toBeVisible();
+    await row.getByRole('button', { name: 'New password' }).click(); await row.getByRole('textbox', { name: /^New password for/ }).fill('a brand new one'); await row.getByRole('button', { name: 'Save password' }).click(); await expect(boss.getByText('Dr. Sen has a new password')).toBeVisible();
     await staffLogin(doc, 'dr.sen', PASS); await expect(doc.getByText('That login or password is not right')).toBeVisible(); await staffLogin(doc, 'dr.sen', 'a brand new one'); await expect(doc).toHaveURL(/doctor/);
   });
   test('nobody can make themselves clinic staff', async () => {
@@ -85,18 +86,18 @@ test.describe.serial('a day at the clinic', () => {
     expect((await post(r, '/api/signup', { ...details, email: 'cheat@test.dev', password: 'short' })).status()).toBe(400);
     expect((await post(r, '/api/auth/sign-up/email', { email: 'cheat@test.dev', password: PASS, name: 'Cheat' })).status()).toBe(404);
     expect((await post(r, '/api/signup', { ...details, email: 'cheat@test.dev', role: 'admin', staff: true })).status()).toBe(200);
-    for (const u of ['/api/desk', '/api/admin']) expect((await r.get(u)).status(), u).toBe(403);
-    expect((await post(r, '/api/admin/patient-password', { email: 'asha@test.dev' })).status()).toBe(403);
+    for (const u of ['/api/desk', '/api/clinic']) expect((await r.get(u)).status(), u).toBe(403);
+    expect((await post(r, '/api/clinic/patient-password', { email: 'asha@test.dev' })).status()).toBe(403);
   });
-  test('a patient who forgot the password gets a new one from the owner', async () => {
-    const f = owner.locator('form', { hasText: 'forgot their password' }); await f.getByLabel("Patient's email").fill('nobody@test.dev'); await f.getByRole('button', { name: 'Make a new password' }).click(); await expect(f.getByText('No patient account uses this email')).toBeVisible();
+  test('a patient who forgot the password gets a new one from the doctor', async () => {
+    const f = boss.locator('form', { hasText: 'forgot their password' }); await f.getByLabel("Patient's email").fill('nobody@test.dev'); await f.getByRole('button', { name: 'Make a new password' }).click(); await expect(f.getByText('No patient account uses this email')).toBeVisible();
     await f.getByLabel("Patient's email").fill('ravi@test.dev'); await f.getByRole('button', { name: 'Make a new password' }).click(); const fresh = (await f.locator('.code').textContent())!;
     expect((await ravi.request.get('/api/bookings')).status()).toBe(401); // logged out everywhere
     await login(ravi, 'ravi@test.dev'); await expect(ravi.getByText('That login or password is not right')).toBeVisible(); await login(ravi, 'ravi@test.dev', fresh); await expect(ravi).toHaveURL(/home/);
     await ravi.goto('/account'); await ravi.getByRole('textbox', { name: 'Password now' }).fill('not this'); await ravi.getByRole('textbox', { name: /^New password/ }).fill('my own password'); await ravi.getByRole('button', { name: 'Change password' }).click(); await expect(ravi.getByText('Your password now is not right')).toBeVisible();
     await ravi.getByRole('textbox', { name: 'Password now' }).fill(fresh); await ravi.getByRole('button', { name: 'Change password' }).click(); await expect(ravi.getByText('Password changed.')).toBeVisible();
     await ravi.getByRole('button', { name: 'Log out', exact: true }).click(); await expect(ravi.getByRole('link', { name: 'Log in: Patients' })).toBeVisible(); await login(ravi, 'ravi@test.dev', 'my own password'); await expect(ravi).toHaveURL(/home/);
-    expect((await (await owner.request.get('/api/admin')).text())).toContain('gave a patient a new password');
+    expect((await (await boss.request.get('/api/clinic')).text())).toContain('gave a patient a new password');
   });
   test('reception marks arrivals and calls, and the patient sees it live', async () => {
     desk = await newPage(true); await staffLogin(desk, 'reception'); await expect(desk).toHaveURL(/desk/); expect((await post(desk.request, '/api/auth/change-password', { currentPassword: firstPass('reception'), newPassword: 'taken over now' })).status()).toBe(403); await expect(desk).toHaveURL(/desk/);
@@ -127,13 +128,13 @@ test.describe.serial('a day at the clinic', () => {
   });
   test('nobody can open what is not theirs', async () => {
     const guest = await newPage();
-    for (const [who, r] of [['other patient', ravi.request], ['reception', desk.request], ['owner', owner.request], ['guest', guest.request]] as const) {
+    for (const [who, r] of [['other patient', ravi.request], ['reception', desk.request], ['guest', guest.request]] as const) {
       for (const u of [`/api/rx/${rxId}`, `/api/rx/${rxId}/file`]) expect([401, 403, 404], `${who} ${u}`).toContain((await r.get(u)).status());
       expect([401, 403, 404], who + ' cancel').toContain((await r.delete('/api/bookings/' + booking, { data: {}, headers: ORIGIN })).status());
     }
-    for (const u of ['/api/desk', '/api/doctor?id=' + booking, '/api/admin']) for (const r of [ravi.request, guest.request]) expect([401, 403]).toContain((await r.get(u)).status());
-    expect((await desk.request.get('/api/admin')).status()).toBe(403); expect((await desk.request.get('/api/doctor?id=' + booking)).status()).toBe(403);
-    expect((await post(ravi.request, '/api/admin/staff', { name: 'xx', username: 'sneaky', password: PASS, role: 'admin' })).status()).toBe(403);
+    for (const u of ['/api/desk', '/api/doctor?id=' + booking, '/api/clinic']) for (const r of [ravi.request, guest.request]) expect([401, 403]).toContain((await r.get(u)).status());
+    expect((await desk.request.get('/api/clinic')).status()).toBe(403); expect((await desk.request.get('/api/doctor?id=' + booking)).status()).toBe(403);
+    expect((await post(ravi.request, '/api/clinic/staff', { name: 'xx', username: 'sneaky', password: PASS, role: 'admin' })).status()).toBe(403);
   });
   test('the live build is locked down', async () => {
     const r = (await newPage()).request;
@@ -142,7 +143,7 @@ test.describe.serial('a day at the clinic', () => {
     const h = (await r.get('/')).headers(); expect(h['content-security-policy']).toContain("'nonce-"); expect(h['content-security-policy']).not.toContain('unsafe-eval'); expect(h['x-frame-options']).toBe('DENY');
     const cookie = (await asha.context().cookies()).find(c => c.name.includes('session_token'))!; expect(cookie.httpOnly).toBe(true); expect(cookie.sameSite).toBe('Lax');
     const tries = []; for (let i = 0; i < 12; i++) tries.push((await post(r, '/api/auth/sign-in/email', { email: 'reception@clinic.invalid', password: 'guess' + i })).status()); expect(tries).toContain(429); expect(tries).not.toContain(200);
-    const dump = await (await fetch(HELP + '/dump')).text(); for (const s of ['Zebra', 'Secret Lane', 'Viral fever xyz', 'signed copy', 'Paracetamol', PASS, 'my own password', firstPass('owner')]) expect(dump, s).not.toContain(s);
+    const dump = await (await fetch(HELP + '/dump')).text(); for (const s of ['Zebra', 'Secret Lane', 'Viral fever xyz', 'signed copy', 'Paracetamol', PASS, 'my own password', firstPass('doctor')]) expect(dump, s).not.toContain(s);
     const logs = await (await fetch(HELP + '/logs')).text(); for (const s of ['@test.dev', 'Verma', '9811122', PASS]) expect(logs, s).not.toContain(s);
   });
   test('a patient can take their data and then delete it all', async () => {
@@ -159,8 +160,8 @@ test('the demo works in every role, on phone and computer, in both languages', a
     const fits = async (n: string) => { await p.waitForTimeout(400); expect(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${n} too wide, phone ${phone}, Hindi ${hi}`).toBeLessThanOrEqual(0); };
     await fits('landing'); for (const u of ['/signup', '/login', '/clinic/login']) { await p.goto(u); await expect(p.locator('h1')).toBeVisible(); await fits(u); } await p.goto('/'); await p.getByRole('button', { name: hi ? 'डेमो देखें' : 'Try the demo' }).click(); await expect(p.locator('.ticket')).toHaveCount(2); await fits('home');
     for (const u of ['/book', '/alerts', '/visits', '/account', '/privacy']) { await p.goto(u); await expect(p.locator('h1').first()).toBeVisible(); await fits(u); }
-    for (const [i, u] of [[1, '/desk'], [2, '/doctor'], [3, '/admin']] as const) { await p.locator('.demo button').nth(i).click(); await p.waitForURL('**' + u); await expect(p.locator('h1').first()).toBeVisible(); await fits(u); }
-    await p.goto('/settings'); await expect(p.locator('.map')).toBeVisible(); await fits('settings');
+    for (const [i, u] of [[1, '/desk'], [2, '/doctor']] as const) { await p.locator('.demo button').nth(i).click(); await p.waitForURL('**' + u); await expect(p.locator('h1').first()).toBeVisible(); await fits(u); }
+    await p.goto('/today'); await expect(p.locator('h1')).toBeVisible(); await fits('today'); await p.goto('/settings'); await expect(p.locator('.map')).toBeVisible(); await fits('settings');
     await p.context().close();
   }
 });

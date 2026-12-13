@@ -7,7 +7,7 @@ import { clinicForm } from '@/lib/forms';
 import { istNow } from '@/lib/time';
 import { travelMinutes, type Point } from '@/lib/travel';
 
-export const GET = api({ who: ['admin'] }, async ({ staff }) => {
+export const GET = api({ who: ['doctor'] }, async ({ staff }) => {
   const [c] = await db.select().from(clinics).where(eq(clinics.id, staff.clinicId));
   const people = await db.select({ id: staffTable.id, name: staffTable.name, email: user.email, role: staffTable.role, regNo: staffTable.regNo, active: staffTable.active }).from(staffTable).innerJoin(user, eq(user.id, staffTable.userId)).where(eq(staffTable.clinicId, c.id)).orderBy(asc(staffTable.createdAt));
   const today = await db.select({ status: appointments.status, startedAt: appointments.startedAt, endedAt: appointments.endedAt, arrivedAt: appointments.arrivedAt }).from(appointments)
@@ -24,7 +24,7 @@ export const GET = api({ who: ['admin'] }, async ({ staff }) => {
     }
   };
 });
-export const PUT = api({ who: ['admin'], body: clinicForm }, async ({ staff, body }) => {
+export const PUT = api({ who: ['doctor'], body: clinicForm }, async ({ staff, body }) => {
   const [old] = await db.select().from(clinics).where(eq(clinics.id, staff.clinicId));
   await db.update(clinics).set(body).where(eq(clinics.id, staff.clinicId));
   // if the clinic moved, every saved travel time must be worked out again

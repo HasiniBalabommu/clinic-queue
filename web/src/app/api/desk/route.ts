@@ -7,7 +7,7 @@ import { act, callNext, evaluate, hasStarted, load, position, setDelay, tick, wa
 import { notFound } from '@/lib/errors';
 import { istNow, slotsOn } from '@/lib/time';
 
-const STAFF = ['reception', 'doctor', 'admin'] as const;
+const STAFF = ['reception', 'doctor'] as const;
 
 export const GET = api({ who: [...STAFF] }, async ({ staff, url }) => {
   const now = new Date(), t = istNow(now);

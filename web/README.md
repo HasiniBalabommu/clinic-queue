@@ -4,7 +4,7 @@ A clinic queue website. Patients book a token from home, watch the queue live, g
 
 **Live site:** https://clinic-queue-chennai.vercel.app
 
-**Try it without signing up:** press **Try the demo** on the front page. You get your own private sample clinic and can switch between patient, reception, doctor and clinic owner.
+**Try it without signing up:** press **Try the demo** on the front page. You get your own private sample clinic and can switch between patient, reception and doctor.
 
 ## What each person can do
 
@@ -12,8 +12,7 @@ A clinic queue website. Patients book a token from home, watch the queue live, g
 |---|---|
 | Patient | Sign up once with an email, password and their details, add family members, book several people at once, see the live queue and waiting time, say "I'm at the clinic", get alerts, open and print prescriptions, download or delete their data |
 | Reception | Confirm that a patient is there, call the next one, mark the visit over, add walk-ins, mark no-shows, announce a delay |
-| Doctor | See the reason for the visit and earlier visits, write a prescription, attach a signed copy |
-| Clinic owner | Set hours, location and alert rules, add staff, change or stop their logins, see the day's numbers and the activity record |
+| Doctor | See the reason for the visit and earlier visits, write a prescription, attach a signed copy. Also runs the clinic: hours, location and alert rules, staff logins, forgotten patient passwords, the day's numbers and the activity record. Can stand in for reception |
 | Waiting room | `/board` shows token numbers only, for a TV |
 
 ## Run it on your PC
@@ -45,8 +44,8 @@ To put it online, follow [DEPLOY.md](DEPLOY.md).
 
 ### Decisions worth knowing
 
-- **Two doors.** Patients sign up with their email. Clinic staff get a username from the owner and can't sign up, because an open staff sign-up would show patient details to anyone.
-- **No email service.** Nothing depends on codes arriving. The price is that an email isn't proven to be the patient's, and a forgotten password is replaced by the clinic owner after checking who they are. That is recorded.
+- **Two doors.** Patients sign up with their email. Clinic staff get a username from the doctor and can't sign up, because an open staff sign-up would show patient details to anyone.
+- **No email service.** Nothing depends on codes arriving. The price is that an email isn't proven to be the patient's, and a forgotten password is replaced by the doctor after checking who they are. That is recorded.
 - **The clinic has the last word on arrival.** A patient can say they are there, but only a confirmed patient can be called.
 - **No two patients get the same token.** Booking locks that session's row in the database, and a unique rule backs it up. A test has 50 families book at the same moment.
 - **Absent patients don't block the queue.** Only people the clinic has confirmed are called. Others keep their token.
