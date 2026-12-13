@@ -25,6 +25,7 @@ export const clinicForm = z.object({
   hours: z.array(z.object({ days: z.array(z.number().int().min(0).max(6)).min(1, 'Pick at least one day for each session.'), from: hm, to: hm }).refine(h => h.from < h.to, 'Each session must end after it starts.')).min(1, 'Add at least one session.').max(10)
 });
 export const staffForm = z.object({ name: personName, email: z.email('Please enter a valid email.').transform(s => s.toLowerCase()), role: z.enum(['admin', 'reception', 'doctor']), regNo: z.string().trim().max(40).default('') });
+export const joinForm = staffForm.pick({ name: true, regNo: true }).extend({ role: z.enum(['reception', 'doctor']) });
 export const rxForm = z.object({
   appointmentId: uuid, diagnosis: z.string().trim().max(500), advice: z.string().trim().max(2000), followUp: z.string().trim().max(100),
   medicines: z.array(z.object({ name: clean(100, 'the medicine name'), dose: z.string().trim().max(60), when: z.string().trim().max(80), days: z.string().trim().max(30) })).max(20),

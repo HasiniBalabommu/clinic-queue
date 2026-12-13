@@ -1,8 +1,9 @@
 import { and, eq, isNull } from 'drizzle-orm';
 import { z } from 'zod';
-import { clinics, db, notifications, patients, profiles, user } from '@/db';
+import { clinics, db, notifications, patients, profiles, staff, user } from '@/db';
 import { api, later, log, mainClinic, whoIs } from '@/lib/api';
 import { open, seal } from '@/lib/crypto';
+import { env } from '@/lib/env';
 import { AppError } from '@/lib/errors';
 import { birthYear, profileForm } from '@/lib/forms';
 import { activeSessions, myPeople } from '@/lib/patient';
@@ -21,8 +22,8 @@ export const GET = api({ who: 'anyone' }, async ({ req }) => {
   const unread = await db.$count(notifications, and(eq(notifications.userId, me.id), isNull(notifications.readAt)));
   const p = me.profile;
   return {
-    email: me.email, role: me.staff?.role ?? null, staffName: me.staff?.name ?? null, demo: c.isDemo, unread,
-    pushKey: pushReady() ? process.env.VAPID_PUBLIC_KEY : null,
+    email: me.email, role: me.staff?.role ?? null, request: me.request, staffName: me.staff?.name ?? null, demo: c.isDemo, unread,
+    pushKey: pushReady() ? env('VAPID_PUBLIC_KEY') : null,
     clinic: { name: c.name, address: c.address, phone: c.phone, email: c.email, lat: c.lat, lng: c.lng, hours: c.hours, alertAhead: c.alertAhead },
     profile: p ? { name: p.name, mobile: p.mobile, travelMinutes: p.travelMinutes, ...open<Place>(p.locationEnc, 'place:' + me.id) } : null,
     people: p ? await myPeople(me.id) : []
@@ -30,6 +31,7 @@ export const GET = api({ who: 'anyone' }, async ({ req }) => {
 });
 
 export const PUT = api({ who: 'user', body: profileForm }, async ({ me, body: b }) => {
+  if ((me.staff || me.request) && !me.profile) throw new AppError(409, 'is_staff', 'This email is used for clinic work. Please use a different email as a patient.', 'यह ईमेल क्लिनिक के काम के लिए है। मरीज़ के रूप में दूसरा ईमेल इस्तेमाल करें।');
   const c = me.profile ? (await db.select().from(clinics).where(eq(clinics.id, me.profile.clinicId)))[0] : await mainClinic();
   const values = {
     name: b.name, mobile: b.mobile, travelMinutes: travelMinutes(b, c),
@@ -55,5 +57,6 @@ export const PUT = api({ who: 'user', body: profileForm }, async ({ me, body: b 
 export const DELETE = api({ who: 'user', body: z.object({ confirm: z.literal('DELETE') }), limit: ['delete', 5, 600] }, async ({ me }) => {
   if (me.staff) throw new AppError(409, 'is_staff', 'Staff accounts are removed by the clinic admin.');
   if (me.profile) await log(me.profile.clinicId, 'patient', 'deleted their account');
+  await db.delete(staff).where(and(eq(staff.email, me.email), eq(staff.pending, true)));
   await db.delete(user).where(eq(user.id, me.id)); // the database removes everything linked to it
 });

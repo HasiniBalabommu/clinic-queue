@@ -4,7 +4,7 @@ import { eq, sql } from 'drizzle-orm';
 import { appointments, clinics, closeDb, daySessions, db, notifications, patients, profiles, user } from '@/db';
 import { seal } from '@/lib/crypto';
 import { safeLog } from '@/lib/errors';
-import { act, book, brokeRule, callNext, cancelOwn, dueAlerts, evaluate, load, nameKey, setDelay, waitMinutes, walkIn } from '@/lib/queue';
+import { act, book, brokeRule, callNext, cancelOwn, dueAlerts, evaluate, load, nameKey, sayHere, setDelay, waitMinutes, walkIn } from '@/lib/queue';
 import { myQueues } from '@/lib/patient';
 
 // Monday 5 January 2026, 10:00 in India
@@ -96,6 +96,16 @@ describe('calling patients', () => {
     const r = await take(await family()); const [other] = await db.insert(clinics).values({ name: 'Other', lat: 0, lng: 0, hours: [] }).returning();
     await expect(act(other.id, r.tokens[0].id, 'arrive')).rejects.toMatchObject({ code: 'not_found' });
     await expect(callNext(other.id, r.sessionId)).rejects.toMatchObject({ code: 'not_found' });
+  });
+  it('only lets the clinic confirm that a patient is here', async () => {
+    const a = await family(), b = await family(), r = await take(a), id = r.tokens[0].id;
+    await expect(sayHere(b.id, id, at('10:05'))).rejects.toMatchObject({ code: 'changed' }); // not their token
+    await expect(sayHere(a.id, id, new Date('2026-01-04T10:00:00+05:30'))).rejects.toMatchObject({ code: 'changed' }); // not today
+    await sayHere(a.id, id, at('10:05')); expect(await status(id)).toBe('booked');
+    await expect(callNext(clinicId, r.sessionId)).rejects.toMatchObject({ code: 'nobody_here' });
+    expect(dueAlerts(await load(r.sessionId), at('10:06'))).toEqual([]); // no "leave now" for someone who says they are here
+    await act(clinicId, id, 'not_here'); expect((await load(r.sessionId)).rows[0].hereAt).toBeNull();
+    await act(clinicId, id, 'arrive'); await callNext(clinicId, r.sessionId); await act(clinicId, id, 'finish'); expect(await status(id)).toBe('done');
   });
   it('adds a walk-in who is already at the clinic', async () => {
     await take(await family());

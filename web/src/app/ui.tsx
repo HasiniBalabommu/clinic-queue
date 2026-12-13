@@ -6,7 +6,7 @@ import type { Lang } from '@/lib/words';
 
 export type Person = { id: string; name: string; age: number; relation: string };
 export type MeData = {
-  email: string; role: 'admin' | 'reception' | 'doctor' | null; staffName: string | null; demo: boolean; unread: number; pushKey: string | null;
+  email: string; role: 'admin' | 'reception' | 'doctor' | null; request: 'pending' | 'stopped' | null; staffName: string | null; demo: boolean; unread: number; pushKey: string | null;
   clinic: { name: string; address: string; phone: string; email: string; lat: number; lng: number; hours: { days: number[]; from: string; to: string }[]; alertAhead: number };
   profile: { name: string; mobile: string; travelMinutes: number; address: string; lat: number; lng: number } | null; people: Person[];
 };
@@ -46,7 +46,7 @@ export function Providers({ start, children }: { start: Lang; children: ReactNod
   return <C.Provider value={{ lang, setLang, t, me, refresh, errText }}><Frame>{children}</Frame></C.Provider>;
 }
 
-export const homeFor = (m: MeData | null) => !m ? '/login' : m.role === 'doctor' ? '/doctor' : m.role === 'admin' ? '/admin' : m.role ? '/desk' : m.profile ? '/home' : '/welcome';
+export const homeFor = (m: MeData | null) => !m ? '/login' : m.role === 'doctor' ? '/doctor' : m.role === 'admin' ? '/admin' : m.role ? '/desk' : m.request ? '/clinic/join' : m.profile ? '/home' : '/welcome';
 
 /** Logged in: a sidebar with the menu and the clinic's contact details. On phones it opens from the Menu button. */
 function Frame({ children }: { children: ReactNode }) {
@@ -70,7 +70,7 @@ function Frame({ children }: { children: ReactNode }) {
   const count = me && me.unread > 0 && <span className="count">{me.unread}</span>;
   if (!me || !links.length) return <>
     <header className="bar on-dark"><div className="in"><Link className="brand" href={me ? home : '/'}>{me ? me.clinic.name : 'Clinic Queue'}</Link>{language}
-      {me ? <button className="plain" onClick={out}>{t('Log out', 'लॉग आउट')}</button> : me === null && path !== '/login' && <Link className="btn slip sm" href="/login">{t('Log in', 'लॉगिन')}</Link>}</div></header>
+      {me ? <button className="plain" onClick={out}>{t('Log out', 'लॉग आउट')}</button> : me === null && path !== '/' && !/(login|signup)$/.test(path) && <Link className="btn slip sm" href="/login">{t('Log in', 'लॉगिन')}</Link>}</div></header>
     {children}{foot}</>;
   return <div className="shell">
     <header className="bar phone on-dark"><div className="in"><button ref={menu} className="plain" aria-expanded={open} aria-controls="side" onClick={() => setOpen(true)}>{t('Menu', 'मेनू')}{count}</button><Link className="brand" href={home}>{me.clinic.name}</Link>{language}</div></header>
@@ -110,7 +110,7 @@ export function DemoButton({ as, pressed, className, children }: { as: string; p
 export function useOnly(who: 'patient' | 'doctor' | 'admin' | 'staff' | 'user') {
   const { me } = useApp(), router = useRouter();
   const ok = !!me && (who === 'user' || (who === 'patient' ? Boolean(me.profile) : who === 'staff' ? Boolean(me.role) : me.role === who));
-  useEffect(() => { if (me !== undefined && !ok) router.replace(homeFor(me)); }, [me, ok, router]);
+  useEffect(() => { if (me !== undefined && !ok) router.replace(!me && who !== 'user' && who !== 'patient' ? '/clinic/login' : homeFor(me)); }, [me, ok, who, router]);
   return ok ? me! : null;
 }
 /** Keeps a page fresh: every `sec` seconds, and at once when the person comes back to the tab. */

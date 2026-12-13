@@ -86,6 +86,7 @@ export const staff = pgTable('staff', {
   role: text('role').$type<Role>().notNull(),
   regNo: text('reg_no').notNull().default(''),
   active: boolean('active').notNull().default(true),
+  pending: boolean('pending').notNull().default(false), // asked to join, waiting for the owner
   createdAt: at('created_at').notNull().defaultNow()
 });
 
@@ -135,6 +136,7 @@ export const appointments = pgTable('appointments', {
   reasonEnc: bytea('reason_enc').notNull(),
   status: text('status').$type<Status>().notNull().default('booked'),
   createdAt: at('created_at').notNull().defaultNow(),
+  hereAt: at('here_at'), // the patient says they are here; arrivedAt is when the clinic confirmed it
   arrivedAt: at('arrived_at'),
   startedAt: at('started_at'),
   endedAt: at('ended_at')

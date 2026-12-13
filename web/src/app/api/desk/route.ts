@@ -28,7 +28,7 @@ export const GET = api({ who: [...STAFF] }, async ({ staff, url }) => {
     ...base, sessionId: s.id, delay: s.delayMinutes, started: hasStarted(rows, s, now),
     rows: rows.map(r => {
       const p = info.find(i => i.id === r.patientId)!, { ahead } = position(rows, r);
-      return { id: r.id, token: r.token, status: r.status, name: r.name, age: t.year - p.birthYear, mobile: p.mobile, walkIn: p.relation === 'walk_in', travel: r.travel, startedAt: r.startedAt, wait: waitMinutes(rows, ahead, s, c.avgMinutes, now) };
+      return { id: r.id, token: r.token, status: r.status, name: r.name, age: t.year - p.birthYear, mobile: p.mobile, walkIn: p.relation === 'walk_in', here: Boolean(r.hereAt), travel: r.travel, startedAt: r.startedAt, wait: waitMinutes(rows, ahead, s, c.avgMinutes, now) };
     })
   };
 });

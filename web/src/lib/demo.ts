@@ -39,7 +39,7 @@ export async function createDemo(now = new Date()) {
     const kid1 = await person('Kabir Rao', 7, 'child', ids.patient), kid2 = await person('Tara Rao', 4, 'child', ids.patient);
 
     const [s] = await tx.insert(daySessions).values({ clinicId: c.id, day, fromMin: from, toMin: to, lastToken: 11 }).returning();
-    const visit = async (token: number, patientId: string, reason: string, status: Status, times: { arrivedAt?: Date; startedAt?: Date; endedAt?: Date } = {}, sessionId = s.id) =>
+    const visit = async (token: number, patientId: string, reason: string, status: Status, times: { hereAt?: Date; arrivedAt?: Date; startedAt?: Date; endedAt?: Date } = {}, sessionId = s.id) =>
       (await tx.insert(appointments).values({ clinicId: c.id, sessionId, patientId, token, reasonEnc: seal(reason, reasonKey(patientId)), status, createdAt: ago(90), ...times }).returning())[0].id;
     const others: [string, number, string, Status, [number?, number?, number?]][] = [
       ['Ramesh Kumar', 52, 'Blood pressure check', 'done', [58, 45, 36]], ['Sunita Devi', 41, 'Back pain', 'done', [50, 36, 29]], ['Imran Sheikh', 29, 'Sore throat', 'done', [44, 29, 20]],
@@ -49,7 +49,7 @@ export async function createDemo(now = new Date()) {
     let n = 0;
     for (const [name, a, why, st, [arr, start, end]] of others) {
       const opt = (m?: number) => m === undefined ? undefined : ago(m);
-      await visit(++n, await person(name, a, 'other'), why, st, { arrivedAt: opt(arr), startedAt: opt(start), endedAt: st === 'no_show' ? ago(20) : opt(end) });
+      await visit(++n, await person(name, a, 'other'), why, st, { hereAt: name === 'Vikram Gowda' ? ago(1) : undefined, arrivedAt: opt(arr), startedAt: opt(start), endedAt: st === 'no_show' ? ago(20) : opt(end) });
     }
     await visit(10, kid1, 'Fever since last night', 'booked');
     await visit(11, kid2, 'Cold and cough', 'booked');

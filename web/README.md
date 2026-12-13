@@ -2,16 +2,18 @@
 
 A clinic queue website. Patients book a token from home, watch the queue live, get told when to leave based on how far they live, and receive their prescription online. English and Hindi.
 
+**Live site:** https://clinic-queue-chennai.vercel.app
+
 **Try it without signing up:** press **Try the demo** on the front page. You get your own private sample clinic and can switch between patient, reception, doctor and clinic owner.
 
 ## What each person can do
 
 | Person | Can do |
 |---|---|
-| Patient | Sign up with an email code, add family members, book several people at once, see the live queue and waiting time, get alerts, open and print prescriptions, download or delete their data |
-| Reception | Mark arrivals, call the next patient, add walk-ins, mark no-shows, announce a delay |
+| Patient | Sign up with an email code, add family members, book several people at once, see the live queue and waiting time, say "I'm at the clinic", get alerts, open and print prescriptions, download or delete their data |
+| Reception | Confirm that a patient is there, call the next one, mark the visit over, add walk-ins, mark no-shows, announce a delay |
 | Doctor | See the reason for the visit and earlier visits, write a prescription, attach a signed copy |
-| Clinic owner | Set hours, location and alert rules, manage staff, see the day's numbers and the activity record |
+| Clinic owner | Set hours, location and alert rules, approve or stop staff, see the day's numbers and the activity record |
 | Waiting room | `/board` shows token numbers only, for a TV |
 
 ## Run it on your PC
@@ -28,7 +30,7 @@ npm run dev
 
 Open http://localhost:3000. The first start makes test keys and its own PostgreSQL database in `.data`, so there is nothing else to install. Login codes show on the screen, only on your PC.
 
-To log in as clinic owner locally, add `ADMIN_EMAIL=owner@example.com` to `.env.local`, restart, and log in with that email.
+To log in as clinic owner locally, add `ADMIN_EMAIL=owner@example.com` to `.env.local`, restart, and use the clinic login with that email.
 
 To put it online, follow [DEPLOY.md](DEPLOY.md).
 
@@ -45,8 +47,10 @@ To put it online, follow [DEPLOY.md](DEPLOY.md).
 
 ### Decisions worth knowing
 
+- **Two doors.** Patients and clinic staff have separate logins and sign-ups. Clinic sign-up only sends a request: until the owner approves it, the server refuses every clinic page, because an open staff sign-up would show patient details to anyone.
+- **The clinic has the last word on arrival.** A patient can say they are there, but only a confirmed patient can be called.
 - **No two patients get the same token.** Booking locks that session's row in the database, and a unique rule backs it up. A test has 50 families book at the same moment.
-- **Absent patients don't block the queue.** Only people marked as arrived are called. Others keep their token.
+- **Absent patients don't block the queue.** Only people the clinic has confirmed are called. Others keep their token.
 - **Alerts depend on distance.** "Leave now" goes out when the expected wait is no longer than the trip plus a margin, or when 4 people are ahead. Each alert is stored once per token, so it can't repeat.
 - **No always-on worker.** Open pages trigger the queue check, at most once every 20 seconds per session. That keeps hosting free.
 - **Sensitive data is encrypted** (AES-256-GCM): address, reason for visit, prescriptions and files. Each value is tied to its own record, so it can't be copied to another one.
@@ -75,6 +79,6 @@ npm run build
 npm run test:e2e
 ```
 
-A full day at the clinic in a real browser against the production build: sign up, book, arrive, call, prescribe, and attempts to open other people's records. It uses Edge or Chrome already on the PC, and a local stand-in for the email service.
+A full day at the clinic in a real browser against the production build: sign up, book, arrive, call, prescribe, and attempts to open other people's records or get in as staff without approval. It uses Edge or Chrome already on the PC, and a local stand-in for the email service.
 
 This is a student project, not a medical service.

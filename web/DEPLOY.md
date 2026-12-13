@@ -58,10 +58,10 @@ Create a repository and push the project. `.env.local` and `.data` are already l
 
 ## 6. First login
 
-1. Open the site and log in with `ADMIN_EMAIL`. You land on the Dashboard.
+1. Open the site, choose **Clinic staff**, then **Log in**, and use `ADMIN_EMAIL`. You land on the Dashboard.
 2. Open **Clinic settings**. Change the sample name, address, phone, email, map pin and hours. The phone and email there are placeholders.
-3. Add a receptionist and a doctor by email. They log in the same way.
-4. From a phone, sign up as a patient with another email, book, and turn on notifications.
+3. Staff can sign up under **Clinic staff**. Approve them in **Clinic settings**, or add them there by email yourself.
+4. From a phone, sign up under **Patients** with another email, book, and turn on notifications.
 
 ## 7. Alerts when nobody has the site open (optional)
 

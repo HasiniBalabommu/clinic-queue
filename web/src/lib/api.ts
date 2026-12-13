@@ -3,6 +3,7 @@ import { after } from 'next/server';
 import { z, type ZodType } from 'zod';
 import { auditLog, clinics, db, profiles, staff, type Role } from '@/db';
 import { auth } from './auth';
+import { env } from './env';
 import { AppError, forbidden, safeLog } from './errors';
 import { ipOf, limit } from './limit';
 import { deliver } from './push';
@@ -10,7 +11,8 @@ import type { Alert } from './queue';
 
 type Staff = typeof staff.$inferSelect;
 type Profile = typeof profiles.$inferSelect;
-export type Me = { id: string; email: string; staff: Staff | null; profile: Profile | null };
+/** `request`: asked to join the clinic and not approved yet, or had their access stopped. Neither opens anything. */
+export type Me = { id: string; email: string; staff: Staff | null; request: 'pending' | 'stopped' | null; profile: Profile | null };
 export type Ctx<B> = { req: Request; me: Me; staff: Staff; profile: Profile; body: B; params: Record<string, string>; url: URL };
 
 /** The clinic new patients join. */
@@ -24,13 +26,13 @@ export async function whoIs(headers: Headers): Promise<Me | null> {
   if (!s) return null;
   const email = s.user.email.toLowerCase();
   let [st] = await db.select().from(staff).where(eq(staff.email, email));
-  // the first admin is named in the server settings; everyone else is added in Clinic settings
-  if (!st && s.user.emailVerified && email === process.env.ADMIN_EMAIL?.trim().toLowerCase()) {
+  // the first admin is named in the server settings; everyone else is added or approved by an admin
+  if ((!st || st.pending) && s.user.emailVerified && email === env('ADMIN_EMAIL').toLowerCase()) {
     const c = await mainClinic();
-    [st] = await db.insert(staff).values({ clinicId: c.id, email, name: s.user.name || 'Admin', role: 'admin' }).onConflictDoNothing().returning();
+    [st] = await db.insert(staff).values({ clinicId: c.id, email, name: s.user.name || 'Admin', role: 'admin' }).onConflictDoUpdate({ target: staff.email, set: { role: 'admin', active: true, pending: false } }).returning();
   }
   const [p] = await db.select().from(profiles).where(eq(profiles.userId, s.user.id));
-  return { id: s.user.id, email, staff: st?.active ? st : null, profile: p ?? null };
+  return { id: s.user.id, email, staff: st?.active ? st : null, request: !st || st.active ? null : st.pending ? 'pending' : 'stopped', profile: p ?? null };
 }
 const sameSite = (req: Request) => {
   const origin = req.headers.get('origin');

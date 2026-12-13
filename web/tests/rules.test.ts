@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { open, seal } from '@/lib/crypto';
+import { env } from '@/lib/env';
 import { fileType, mobile } from '@/lib/forms';
+import { smtpPass } from '@/lib/mail';
 import { isPushEndpoint } from '@/lib/push';
 import { waitMinutes, type Row } from '@/lib/queue';
 import { istNow, openSlots } from '@/lib/time';
@@ -23,6 +25,10 @@ describe('rules', () => {
   it('cleans mobile numbers', () => {
     for (const s of ['9876543210', '+91 98765 43210', '09876543210']) expect(mobile.parse(s)).toBe('9876543210');
     for (const s of ['12345', '1234567890', '']) expect(mobile.safeParse(s).success).toBe(false);
+  });
+  it('forgives spaces, line breaks and quotes pasted into a setting', () => {
+    process.env.TEST_PASTE = ' "abc=d"\n'; expect(env('TEST_PASTE')).toBe('abc=d'); delete process.env.TEST_PASTE; expect(env('TEST_PASTE')).toBe('');
+    process.env.SMTP_PASS = 'ab cd\u00a0ef '; expect(smtpPass('smtp.gmail.com')).toBe('abcdef'); expect(smtpPass('mail.example')).toBe('ab cd\u00a0ef'); delete process.env.SMTP_PASS;
   });
   it('gives longer trips for farther homes', () => {
     const c = { lat: 12.97, lng: 77.6 };

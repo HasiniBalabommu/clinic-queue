@@ -31,7 +31,7 @@ export async function myQueues(userId: string, now = new Date()) {
         const wait = waitMinutes(rows, ahead, s, c.avgMinutes, now);
         const turnAt = now.getTime() + wait * 60_000;
         return {
-          id: r.id, token: r.token, name: r.name, status: r.status, ahead, passed, wait, turnAt, travel: r.travel ?? 0,
+          id: r.id, token: r.token, name: r.name, status: r.status, here: Boolean(r.hereAt), ahead, passed, wait, turnAt, travel: r.travel ?? 0,
           leaveAt: Math.max(now.getTime(), turnAt - ((r.travel ?? 0) + c.bufferMinutes) * 60_000), reason: readReason(reasons.find(x => x.id === r.id)!)
         };
       })

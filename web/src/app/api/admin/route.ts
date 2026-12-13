@@ -8,7 +8,7 @@ import { travelMinutes, type Point } from '@/lib/travel';
 
 export const GET = api({ who: ['admin'] }, async ({ staff }) => {
   const [c] = await db.select().from(clinics).where(eq(clinics.id, staff.clinicId));
-  const people = await db.select({ id: staffTable.id, name: staffTable.name, email: staffTable.email, role: staffTable.role, regNo: staffTable.regNo, active: staffTable.active }).from(staffTable).where(eq(staffTable.clinicId, c.id)).orderBy(asc(staffTable.createdAt));
+  const people = await db.select({ id: staffTable.id, name: staffTable.name, email: staffTable.email, role: staffTable.role, regNo: staffTable.regNo, active: staffTable.active, pending: staffTable.pending }).from(staffTable).where(eq(staffTable.clinicId, c.id)).orderBy(asc(staffTable.createdAt));
   const today = await db.select({ status: appointments.status, startedAt: appointments.startedAt, endedAt: appointments.endedAt, arrivedAt: appointments.arrivedAt }).from(appointments)
     .innerJoin(daySessions, eq(daySessions.id, appointments.sessionId)).where(and(eq(appointments.clinicId, c.id), eq(daySessions.day, istNow().day)));
   const mean = (l: number[]) => l.length ? Math.round(l.reduce((a, b) => a + b, 0) / l.length) : null;

@@ -1,10 +1,11 @@
 import { eq, inArray } from 'drizzle-orm';
 import * as webpush from 'web-push';
+import { env } from './env';
 import { db, pushSubscriptions } from '@/db';
 import { alertText } from './words';
 import type { Alert } from './queue';
 
-export const pushReady = () => Boolean(process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY);
+export const pushReady = () => Boolean(env('VAPID_PUBLIC_KEY') && env('VAPID_PRIVATE_KEY'));
 
 /** Only real browser push services, so nobody can make our server call other addresses. */
 const HOSTS = ['fcm.googleapis.com', 'updates.push.services.mozilla.com', 'web.push.apple.com'];
@@ -18,7 +19,7 @@ export function isPushEndpoint(url: string) {
 export async function deliver(alerts: Alert[]) {
   if (!alerts.length || !pushReady()) return;
   const subject = /^https:/.test(process.env.BETTER_AUTH_URL || '') ? process.env.BETTER_AUTH_URL! : 'mailto:admin@example.com';
-  webpush.setVapidDetails(subject, process.env.VAPID_PUBLIC_KEY!, process.env.VAPID_PRIVATE_KEY!);
+  webpush.setVapidDetails(subject, env('VAPID_PUBLIC_KEY'), env('VAPID_PRIVATE_KEY'));
   const subs = await db.select().from(pushSubscriptions).where(inArray(pushSubscriptions.userId, [...new Set(alerts.map(a => a.userId))]));
   await Promise.allSettled(alerts.flatMap(a => subs.filter(s => s.userId === a.userId).map(async s => {
     const { title, body } = alertText(a.kind, a.data, s.lang === 'hi' ? 'hi' : 'en');

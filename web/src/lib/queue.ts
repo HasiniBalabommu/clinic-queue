@@ -111,7 +111,7 @@ export const nameKey = (name: string) => name.normalize('NFKC').toLowerCase().re
 export type Action = 'arrive' | 'not_here' | 'no_show' | 'restore' | 'send_back' | 'finish';
 const MOVES: Record<Action, { from: Status[]; to: Status }> = {
   arrive: { from: ['booked'], to: 'arrived' },
-  not_here: { from: ['arrived'], to: 'booked' },
+  not_here: { from: ['booked', 'arrived'], to: 'booked' },
   no_show: { from: ['booked', 'arrived'], to: 'no_show' },
   restore: { from: ['no_show'], to: 'booked' },
   send_back: { from: ['with_doctor'], to: 'arrived' },
@@ -131,7 +131,7 @@ export async function act(clinicId: string, id: string, action: Action, now = ne
   try {
     await db.transaction(async tx => {
       await lockFor(tx, clinicId, a.sessionId);
-      const times = { arrive: { arrivedAt: now }, not_here: { arrivedAt: null }, no_show: { endedAt: now }, restore: { endedAt: null, arrivedAt: null }, send_back: { startedAt: null }, finish: { endedAt: now } }[action];
+      const times = { arrive: { arrivedAt: now }, not_here: { arrivedAt: null, hereAt: null }, no_show: { endedAt: now }, restore: { endedAt: null, arrivedAt: null, hereAt: null }, send_back: { startedAt: null }, finish: { endedAt: now } }[action];
       const done = await tx.update(appointments).set({ status: move.to, ...times })
         .where(and(eq(appointments.id, id), inArray(appointments.status, move.from))).returning({ id: appointments.id });
       if (!done.length) throw changed();
@@ -166,12 +166,22 @@ export async function cancelOwn(userId: string, id: string, now = new Date()) {
   return r[0].sessionId;
 }
 
+/** "I'm at the clinic", from the patient's phone. It only tells reception: the patient joins the line once the clinic confirms. */
+export async function sayHere(userId: string, id: string, now = new Date()) {
+  const r = await db.update(appointments).set({ hereAt: now }).where(and(
+    eq(appointments.id, id), eq(appointments.status, 'booked'),
+    inArray(appointments.patientId, db.select({ id: patients.id }).from(patients).where(eq(patients.userId, userId))),
+    inArray(appointments.sessionId, db.select({ id: daySessions.id }).from(daySessions).where(eq(daySessions.day, istNow(now).day)))
+  )).returning({ id: appointments.id });
+  if (!r.length) throw changed();
+}
+
 /* ---------- alerts ---------- */
 export async function load(sessionId: string) {
   const [x] = await db.select({ s: daySessions, c: clinics }).from(daySessions).innerJoin(clinics, eq(clinics.id, daySessions.clinicId)).where(eq(daySessions.id, sessionId));
   if (!x) throw notFound();
   const rows = await db.select({
-    id: appointments.id, token: appointments.token, status: appointments.status, startedAt: appointments.startedAt, endedAt: appointments.endedAt,
+    id: appointments.id, token: appointments.token, status: appointments.status, startedAt: appointments.startedAt, endedAt: appointments.endedAt, hereAt: appointments.hereAt,
     patientId: appointments.patientId, name: patients.name, userId: patients.userId, travel: profiles.travelMinutes
   }).from(appointments).innerJoin(patients, eq(patients.id, appointments.patientId)).leftJoin(profiles, eq(profiles.userId, patients.userId))
     .where(eq(appointments.sessionId, sessionId)).orderBy(asc(appointments.token));
@@ -192,6 +202,7 @@ export function dueAlerts({ session: s, clinic: c, rows }: Loaded, now = new Dat
     const add = (kind: AlertKind) => out.push({ userId: r.userId!, appointmentId: r.id, kind, data: { token: r.token, name: r.name, minutes: wait, ahead } });
     if (r.status === 'with_doctor') add('your_turn');
     else if (r.status === 'arrived') { if (started && ahead <= 1) add('next'); }
+    else if (r.hereAt) continue; // already at the clinic, waiting to be confirmed
     else if (wait <= (r.travel ?? 0) + c.bufferMinutes || (started && ahead <= c.alertAhead)) add('leave_now');
   }
   return out;
