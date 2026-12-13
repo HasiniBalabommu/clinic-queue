@@ -10,5 +10,6 @@ export const POST = api({ who: 'anyone', body: z.object({ as: z.enum(DEMO_ROLES)
   let id = me?.staff?.clinicId ?? me?.profile?.clinicId;
   if (id) { const [c] = await db.select({ d: clinics.isDemo }).from(clinics).where(eq(clinics.id, id)); if (!c?.d) id = undefined; }
   if (!id || body.fresh) { await limit('demo-new', ipOf(req), 8, 3600); id = await createDemo(); }
-  return demoLogin(id, body.as, req.headers);
+  const r = await demoLogin(id, body.as, req.headers);
+  return r.ok ? r : demoLogin(await createDemo(), body.as, req.headers); // a demo made by an older version of the site
 });

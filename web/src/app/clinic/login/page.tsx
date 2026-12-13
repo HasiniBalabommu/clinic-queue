@@ -1,2 +1,2 @@
-import { Door } from '../../door';
-export default function Page() { return <Door who="clinic" />; }
+import { Login } from '../../door';
+export default function Page() { return <Login clinic />; }

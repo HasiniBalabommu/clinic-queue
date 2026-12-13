@@ -1,0 +1,20 @@
+[
+  {
+    "username": "owner",
+    "name": "Clinic owner",
+    "role": "admin",
+    "hash": "341c26a5adf83edf6777c3df3be5ff3a:cb77611b8f325d2bfe9d7f36410d46ddd40cf356ec4d63e703d08a663b21cc7649ae57f58a5b665055c4f367065a02948ac7ff8ab5b00fd597483b49276b1325"
+  },
+  {
+    "username": "reception",
+    "name": "Reception",
+    "role": "reception",
+    "hash": "adfb5ca7fca84f5f729bc89402a4d7b4:58bec1f720300e0f1586f306e520355f00862bafd38a4f835a51362f91f485cf317dd56038885707bcb4e35173d59deaaa95d055ca26ce14eb8fdcd38d090030"
+  },
+  {
+    "username": "doctor",
+    "name": "Doctor",
+    "role": "doctor",
+    "hash": "68acbf1e3a0edb600dac4da2185353c0:df592e3dd48f9cd3664982547de4bf962091aad08de43560cfee6d5deedaa92b126dd58377f85b2bd4041a04ab9aa74b247d9f55b9f733da03e0cfe3559a7243"
+  }
+]

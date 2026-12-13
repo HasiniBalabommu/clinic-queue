@@ -6,7 +6,7 @@ import type { Lang } from '@/lib/words';
 
 export type Person = { id: string; name: string; age: number; relation: string };
 export type MeData = {
-  email: string; role: 'admin' | 'reception' | 'doctor' | null; request: 'pending' | 'stopped' | null; staffName: string | null; demo: boolean; unread: number; pushKey: string | null;
+  email: string; role: 'admin' | 'reception' | 'doctor' | null; staffName: string | null; demo: boolean; unread: number; pushKey: string | null;
   clinic: { name: string; address: string; phone: string; email: string; lat: number; lng: number; hours: { days: number[]; from: string; to: string }[]; alertAhead: number };
   profile: { name: string; mobile: string; travelMinutes: number; address: string; lat: number; lng: number } | null; people: Person[];
 };
@@ -20,8 +20,8 @@ export async function call<T = any>(url: string, method = 'GET', body?: unknown)
   const d = await r.json().catch(() => ({}));
   if (!r.ok) {
     const codes: Record<string, [string, string]> = {
-      INVALID_OTP: ['That code is not right. Please check it.', 'यह कोड सही नहीं है। फिर देखें।'], OTP_EXPIRED: ['That code has expired. Ask for a new one.', 'कोड का समय खत्म हो गया। नया कोड मँगाएँ।'],
-      TOO_MANY_ATTEMPTS: ['Too many wrong codes. Ask for a new one.', 'बहुत बार गलत कोड डाला। नया कोड मँगाएँ।']
+      INVALID_EMAIL_OR_PASSWORD: ['That login or password is not right. Please check both.', 'लॉगिन या पासवर्ड सही नहीं है। दोनों जाँचें।'], INVALID_PASSWORD: ['Your password now is not right.', 'अभी का पासवर्ड सही नहीं है।'],
+      INVALID_EMAIL: ['Please enter a valid email address.', 'कृपया सही ईमेल डालें।']
     };
     const [en, hi] = codes[d.code] ?? [d.en || (r.status === 429 ? 'Too many tries. Please wait a few minutes.' : 'Something went wrong. Please try again.'), d.hi || 'कुछ गड़बड़ हुई। फिर कोशिश करें।'];
     throw new CallError(d.error || d.code || 'error', en, hi, r.status);
@@ -46,7 +46,7 @@ export function Providers({ start, children }: { start: Lang; children: ReactNod
   return <C.Provider value={{ lang, setLang, t, me, refresh, errText }}><Frame>{children}</Frame></C.Provider>;
 }
 
-export const homeFor = (m: MeData | null) => !m ? '/login' : m.role === 'doctor' ? '/doctor' : m.role === 'admin' ? '/admin' : m.role ? '/desk' : m.request ? '/clinic/join' : m.profile ? '/home' : '/welcome';
+export const homeFor = (m: MeData | null) => !m ? '/login' : m.role === 'doctor' ? '/doctor' : m.role === 'admin' ? '/admin' : m.role ? '/desk' : m.profile ? '/home' : '/';
 
 /** Logged in: a sidebar with the menu and the clinic's contact details. On phones it opens from the Menu button. */
 function Frame({ children }: { children: ReactNode }) {
@@ -132,7 +132,8 @@ export function useLive<T>(url: string | null, sec = 10) {
 /** Runs one action at a time and shows its error. */
 export function useAct() {
   const { errText } = useApp(); const [busy, setBusy] = useState(false), [err, setErr] = useState('');
-  const act = async (fn: () => Promise<unknown>) => { setBusy(true); setErr(''); try { await fn(); return true; } catch (e) { setErr(errText(e)); return false; } finally { setBusy(false); } };
+  /* gives back what `fn` gave, true if that was nothing, or false after an error */
+  const act = async (fn: () => Promise<unknown>) => { setBusy(true); setErr(''); try { const r = await fn(); return r === undefined ? true : r; } catch (e) { setErr(errText(e)); return false; } finally { setBusy(false); } };
   return { busy, err, act, setErr };
 }
 export const Err = ({ text }: { text: string }) => text ? <p className="err" role="alert">{text}</p> : null;

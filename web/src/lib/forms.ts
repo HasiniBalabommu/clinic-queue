@@ -24,8 +24,14 @@ export const clinicForm = z.object({
   bufferMinutes: z.number().int().min(0).max(60), maxTokens: z.number().int().min(1).max(500),
   hours: z.array(z.object({ days: z.array(z.number().int().min(0).max(6)).min(1, 'Pick at least one day for each session.'), from: hm, to: hm }).refine(h => h.from < h.to, 'Each session must end after it starts.')).min(1, 'Add at least one session.').max(10)
 });
-export const staffForm = z.object({ name: personName, email: z.email('Please enter a valid email.').transform(s => s.toLowerCase()), role: z.enum(['admin', 'reception', 'doctor']), regNo: z.string().trim().max(40).default('') });
-export const joinForm = staffForm.pick({ name: true, regNo: true }).extend({ role: z.enum(['reception', 'doctor']) });
+export const password = z.string().min(8, 'The password needs at least 8 characters.').max(128, 'Please make the password shorter.');
+/** Addresses ending in .invalid are kept for clinic and demo logins. */
+export const loginEmail = z.string().trim().toLowerCase().pipe(z.email('Please enter a valid email address.')).refine(s => !s.endsWith('.invalid'), 'Please enter a valid email address.');
+export const signupForm = z.object({ email: loginEmail, password }).extend(profileForm.shape);
+export const staffForm = z.object({
+  name: personName, username: z.string().trim().toLowerCase().regex(/^[a-z0-9][a-z0-9._-]{2,29}$/, 'Use 3 to 30 letters, numbers, dots or dashes for the username.'), password,
+  role: z.enum(['admin', 'reception', 'doctor']), regNo: z.string().trim().max(40).default('')
+});
 export const rxForm = z.object({
   appointmentId: uuid, diagnosis: z.string().trim().max(500), advice: z.string().trim().max(2000), followUp: z.string().trim().max(100),
   medicines: z.array(z.object({ name: clean(100, 'the medicine name'), dose: z.string().trim().max(60), when: z.string().trim().max(80), days: z.string().trim().max(30) })).max(20),

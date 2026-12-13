@@ -3,6 +3,7 @@ import EmbeddedPostgres from 'embedded-postgres';
 import { existsSync, writeFileSync } from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';
 import { makeKeys } from './keys.mjs';
+import { makeLogins } from './logins.mjs';
 
 const port = Number(process.env.PORT || 3000), dbPort = Number(process.env.DB_PORT || 54329);
 if (!existsSync('.env.local')) {
@@ -14,8 +15,10 @@ const pg = new EmbeddedPostgres({ databaseDir: '.data/pg', user: 'postgres', pas
 if (!existsSync('.data/pg/PG_VERSION')) await pg.initialise();
 await pg.start();
 try { await pg.createDatabase('clinic'); } catch {}
+// logins for this PC only, apart from the live site's
+if (!existsSync('.data/clinic-logins.txt')) { await makeLogins('.data/first-logins.json', '.data/clinic-logins.txt', `http://localhost:${port}`); console.log('Clinic logins for this PC are in .data/clinic-logins.txt'); }
 const run = (args, opts = {}) => [process.execPath, args, { stdio: 'inherit', ...opts }];
-const m = spawnSync(...run(['--env-file=.env.local', 'node_modules/tsx/dist/cli.mjs', 'scripts/migrate.ts']));
+const m = spawnSync(...run(['--env-file=.env.local', 'node_modules/tsx/dist/cli.mjs', 'scripts/migrate.ts'], { env: { ...process.env, LOGINS_FILE: '.data/first-logins.json' } }));
 if (m.status) { await pg.stop(); process.exit(1); }
 const next = spawn(...run(['node_modules/next/dist/bin/next', 'dev', '-p', String(port)]));
 let closing = false;

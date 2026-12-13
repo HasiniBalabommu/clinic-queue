@@ -1,19 +1,21 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
+import { Password } from './door';
 import { PlacePicker } from './place';
 import { Err, call, relations, useAct, useApp, type MeData } from './ui';
 
-/** Used at first signup and later to change details. */
-export function ProfileForm({ me, done }: { me: MeData; done: () => void }) {
-  const { t } = useApp(), { busy, err, act, setErr } = useAct(), p = me.profile, self = me.people.find(x => x.relation === 'self');
+/** Without `me` it is the sign-up form, with email and password on top. With `me` it changes saved details. */
+export function ProfileForm({ me, start, done }: { me?: MeData; start: { lat: number; lng: number }; done: () => unknown }) {
+  const { t } = useApp(), { busy, err, act, setErr } = useAct(), p = me?.profile, self = me?.people.find(x => x.relation === 'self');
   const [pin, setPin] = useState(p ? { lat: p.lat, lng: p.lng } : null);
   return <form noValidate onSubmit={e => {
     e.preventDefault(); const f = new FormData(e.currentTarget);
     if (!p && !f.get('consent')) return setErr(t('Please agree to the privacy notice to continue.', 'आगे बढ़ने के लिए गोपनीयता सूचना पर सहमति दें।'));
     if (!pin) return setErr(t('Please set your place on the map.', 'कृपया नक्शे पर अपनी जगह लगाएँ।'));
-    act(async () => { await call('/api/me', 'PUT', { name: f.get('name'), mobile: f.get('mobile'), age: f.get('age') === '' ? undefined : Number(f.get('age')), address: f.get('address'), ...pin, consent: true }); done(); });
+    act(async () => { await call(p ? '/api/me' : '/api/signup', p ? 'PUT' : 'POST', { ...(p ? {} : { email: f.get('email'), password: f.get('password') }), name: f.get('name'), mobile: f.get('mobile'), age: f.get('age') === '' ? undefined : Number(f.get('age')), address: f.get('address'), ...pin, consent: true }); await done(); });
   }}>
+    {!p && <><label>{t('Email address', 'ईमेल पता')}<input name="email" type="email" autoComplete="username" autoFocus /></label><Password isNew label={t('Create a password', 'नया पासवर्ड बनाएँ')} /></>}
     <label>{t('Your full name', 'आपका पूरा नाम')}<input name="name" autoComplete="name" defaultValue={p?.name} maxLength={60} /></label>
     <div className="row" style={{ alignItems: 'start' }}>
       <label className="grow">{t('Mobile number', 'मोबाइल नंबर')}<input name="mobile" type="tel" autoComplete="tel-national" defaultValue={p?.mobile} maxLength={16} /></label>
@@ -21,10 +23,10 @@ export function ProfileForm({ me, done }: { me: MeData; done: () => void }) {
     </div>
     <label>{t('Home address', 'घर का पता')} <small>{t('We remember it for next time.', 'अगली बार के लिए याद रहेगा।')}</small><textarea name="address" autoComplete="street-address" defaultValue={p?.address} maxLength={300} /></label>
     <div className="label">{t('Your place on the map', 'नक्शे पर आपकी जगह')} <small className="hint">{t('So we can tell you when to leave.', 'ताकि हम बता सकें कब निकलना है।')}</small>
-      <PlacePicker value={pin} start={me.clinic} onChange={setPin} /></div>
+      <PlacePicker value={pin} start={start} onChange={setPin} /></div>
     {!p && <label className="check"><input type="checkbox" name="consent" /><span>{t('I agree that the clinic may store these details to manage my visits, and I may add my children as their parent or guardian. ', 'मैं सहमत हूँ कि क्लिनिक मेरी विज़िट के लिए यह जानकारी रखे, और मैं माता-पिता या अभिभावक के रूप में अपने बच्चों को जोड़ सकता/सकती हूँ। ')}<Link href="/privacy" target="_blank">{t('Privacy notice', 'गोपनीयता सूचना')}</Link></span></label>}
     <Err text={err} />
-    <button className="btn wide" disabled={busy}>{busy ? t('Saving…', 'सेव हो रहा है…') : p ? t('Save changes', 'बदलाव सेव करें') : t('Finish signing up', 'साइन अप पूरा करें')}</button>
+    <button className="btn wide" disabled={busy}>{busy ? t('Saving…', 'सेव हो रहा है…') : p ? t('Save changes', 'बदलाव सेव करें') : t('Sign up', 'साइन अप करें')}</button>
   </form>;
 }
 

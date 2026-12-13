@@ -1,6 +1,7 @@
 import { and, eq, inArray, like, lt } from 'drizzle-orm';
-import { randomUUID } from 'node:crypto';
-import { appointments, clinics, daySessions, db, patients, prescriptions, profiles, staff, user, type Status } from '@/db';
+import { hashPassword } from 'better-auth/crypto';
+import { createHmac, randomUUID } from 'node:crypto';
+import { account, appointments, clinics, daySessions, db, patients, prescriptions, profiles, staff, user, type Status } from '@/db';
 import { auth } from './auth';
 import { seal } from './crypto';
 import type { Rx } from './forms';
@@ -11,6 +12,8 @@ import { travelMinutes } from './travel';
 export const DEMO_ROLES = ['patient', 'reception', 'doctor', 'admin'] as const;
 export type DemoRole = typeof DEMO_ROLES[number];
 const mail = (role: DemoRole, clinicId: string) => `${role}.${clinicId}@demo.invalid`;
+/** Demo logins are made and used only by this server. Their password is worked out from its secret, never shown or stored. */
+const secret = (clinicId: string) => createHmac('sha256', process.env.BETTER_AUTH_SECRET!).update('demo:' + clinicId).digest('base64url');
 const hm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 
 /** Each visitor gets a private clinic of made-up people, so visitors never see each other and no real data is involved. */
@@ -28,8 +31,10 @@ export async function createDemo(now = new Date()) {
     }).returning();
     const names = { patient: 'Asha Rao', reception: 'Meena', doctor: 'Dr. Arjun Nair', admin: 'Clinic owner' };
     const ids = Object.fromEntries(DEMO_ROLES.map(r => [r, randomUUID()])) as Record<DemoRole, string>;
-    await tx.insert(user).values(DEMO_ROLES.map(r => ({ id: ids[r], name: names[r], email: mail(r, c.id), emailVerified: true })));
-    await tx.insert(staff).values((['reception', 'doctor', 'admin'] as const).map(r => ({ clinicId: c.id, email: mail(r, c.id), name: names[r], role: r, regNo: r === 'doctor' ? 'DEMO-0000' : '' })));
+    await tx.insert(user).values(DEMO_ROLES.map(r => ({ id: ids[r], name: names[r], email: mail(r, c.id) })));
+    const password = await hashPassword(secret(c.id));
+    await tx.insert(account).values(DEMO_ROLES.map(r => ({ id: randomUUID(), accountId: ids[r], providerId: 'credential', userId: ids[r], password })));
+    await tx.insert(staff).values((['reception', 'doctor', 'admin'] as const).map(r => ({ clinicId: c.id, userId: ids[r], name: names[r], role: r, regNo: r === 'doctor' ? 'DEMO-0000' : '' })));
     const place = { address: '12, Luz Church Road, Mylapore, Chennai', lat: 13.0339, lng: 80.2676 };
     await tx.insert(profiles).values({ userId: ids.patient, clinicId: c.id, name: names.patient, mobile: '9000000001', consentAt: now, travelMinutes: travelMinutes(place, c), locationEnc: seal(place, 'place:' + ids.patient) });
 
@@ -67,7 +72,5 @@ export async function createDemo(now = new Date()) {
 export async function demoLogin(clinicId: string, role: DemoRole, headers: Headers) {
   const [c] = await db.select().from(clinics).where(and(eq(clinics.id, clinicId), eq(clinics.isDemo, true)));
   if (!c) throw new Error('Not a demo clinic');
-  const email = mail(role, clinicId);
-  const otp = await auth.api.createVerificationOTP({ body: { email, type: 'sign-in' } });
-  return auth.api.signInEmailOTP({ body: { email, otp }, headers, asResponse: true });
+  return auth.api.signInEmail({ body: { email: mail(role, clinicId), password: secret(clinicId) }, headers, asResponse: true });
 }

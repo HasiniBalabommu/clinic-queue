@@ -10,10 +10,10 @@ A clinic queue website. Patients book a token from home, watch the queue live, g
 
 | Person | Can do |
 |---|---|
-| Patient | Sign up with an email code, add family members, book several people at once, see the live queue and waiting time, say "I'm at the clinic", get alerts, open and print prescriptions, download or delete their data |
+| Patient | Sign up once with an email, password and their details, add family members, book several people at once, see the live queue and waiting time, say "I'm at the clinic", get alerts, open and print prescriptions, download or delete their data |
 | Reception | Confirm that a patient is there, call the next one, mark the visit over, add walk-ins, mark no-shows, announce a delay |
 | Doctor | See the reason for the visit and earlier visits, write a prescription, attach a signed copy |
-| Clinic owner | Set hours, location and alert rules, approve or stop staff, see the day's numbers and the activity record |
+| Clinic owner | Set hours, location and alert rules, add staff, change or stop their logins, see the day's numbers and the activity record |
 | Waiting room | `/board` shows token numbers only, for a TV |
 
 ## Run it on your PC
@@ -28,9 +28,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. The first start makes test keys and its own PostgreSQL database in `.data`, so there is nothing else to install. Login codes show on the screen, only on your PC.
-
-To log in as clinic owner locally, add `ADMIN_EMAIL=owner@example.com` to `.env.local`, restart, and use the clinic login with that email.
+Open http://localhost:3000. The first start makes test keys and its own PostgreSQL database in `.data`, so there is nothing else to install. Clinic usernames and passwords for your PC are in `.data/clinic-logins.txt`.
 
 To put it online, follow [DEPLOY.md](DEPLOY.md).
 
@@ -40,14 +38,15 @@ To put it online, follow [DEPLOY.md](DEPLOY.md).
 |---|---|
 | Website and server | Next.js, React, TypeScript |
 | Database | PostgreSQL with Drizzle ORM |
-| Login | Better Auth, one-time email codes |
+| Login | Better Auth, with passwords stored as scrypt hashes |
 | Alerts | Inside the site, plus browser notifications (Web Push) |
 | Map | Leaflet with OpenStreetMap |
 | Tests | Vitest and Playwright |
 
 ### Decisions worth knowing
 
-- **Two doors.** Patients and clinic staff have separate logins and sign-ups. Clinic sign-up only sends a request: until the owner approves it, the server refuses every clinic page, because an open staff sign-up would show patient details to anyone.
+- **Two doors.** Patients sign up with their email. Clinic staff get a username from the owner and can't sign up, because an open staff sign-up would show patient details to anyone.
+- **No email service.** Nothing depends on codes arriving. The price is that an email isn't proven to be the patient's, and a forgotten password is replaced by the clinic owner after checking who they are. That is recorded.
 - **The clinic has the last word on arrival.** A patient can say they are there, but only a confirmed patient can be called.
 - **No two patients get the same token.** Booking locks that session's row in the database, and a unique rule backs it up. A test has 50 families book at the same moment.
 - **Absent patients don't block the queue.** Only people the clinic has confirmed are called. Others keep their token.
@@ -79,6 +78,6 @@ npm run build
 npm run test:e2e
 ```
 
-A full day at the clinic in a real browser against the production build: sign up, book, arrive, call, prescribe, and attempts to open other people's records or get in as staff without approval. It uses Edge or Chrome already on the PC, and a local stand-in for the email service.
+A full day at the clinic in a real browser against the production build: sign up, book, arrive, call, prescribe, and attempts to open other people's records or become staff. It uses Edge or Chrome already on the PC.
 
 This is a student project, not a medical service.

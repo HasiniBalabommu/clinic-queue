@@ -81,12 +81,11 @@ export type Role = 'admin' | 'reception' | 'doctor';
 export const staff = pgTable('staff', {
   id: id(),
   clinicId: uuid('clinic_id').notNull().references(() => clinics.id, { onDelete: 'cascade' }),
-  email: text('email').notNull().unique(),
+  userId: text('user_id').notNull().unique().references(() => user.id, { onDelete: 'cascade' }),
   name: text('name').notNull(),
   role: text('role').$type<Role>().notNull(),
   regNo: text('reg_no').notNull().default(''),
   active: boolean('active').notNull().default(true),
-  pending: boolean('pending').notNull().default(false), // asked to join, waiting for the owner
   createdAt: at('created_at').notNull().defaultNow()
 });
 

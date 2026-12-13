@@ -1,34 +1,42 @@
+import { hashPassword } from 'better-auth/crypto';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { clinics, db, profiles, staff as staffTable, user } from '@/db';
+import { clinics, db, session, staff as staffTable } from '@/db';
+import { addLogin, setPassword, STAFF_MAIL } from '@/lib/accounts';
 import { api, log, staffName } from '@/lib/api';
 import { AppError, notFound } from '@/lib/errors';
-import { staffForm, uuid } from '@/lib/forms';
+import { password, staffForm, uuid } from '@/lib/forms';
+import { brokeRule } from '@/lib/queue';
 
 const noDemo = async (clinicId: string) => {
   const [c] = await db.select().from(clinics).where(eq(clinics.id, clinicId));
-  if (c.isDemo) throw new AppError(403, 'demo', 'Staff changes are switched off in the demo.');
+  if (c.isDemo) throw new AppError(403, 'demo', 'Staff changes are switched off in the demo.', 'डेमो में स्टाफ़ बदलना बंद है।');
 };
-export const POST = api({ who: ['admin'], body: staffForm }, async ({ staff, body }) => {
+export const POST = api({ who: ['admin'], body: staffForm }, async ({ staff, body: b }) => {
   await noDemo(staff.clinicId);
-  const [s] = await db.insert(staffTable).values({ clinicId: staff.clinicId, ...body }).onConflictDoNothing().returning();
-  if (!s) throw new AppError(409, 'email_used', 'This email is already on the staff list or waiting for approval.');
-  await log(staff.clinicId, staffName(staff), 'added staff', `${s.name} (${s.role})`);
+  const hash = await hashPassword(b.password);
+  try {
+    await db.transaction(async tx => {
+      const userId = await addLogin(tx, { email: b.username + STAFF_MAIL, name: b.name, hash });
+      await tx.insert(staffTable).values({ clinicId: staff.clinicId, userId, name: b.name, role: b.role, regNo: b.regNo });
+    });
+  } catch (e) {
+    if (brokeRule(e, 'user_email_unique')) throw new AppError(409, 'username_used', 'This username is already taken.', 'यह यूज़रनेम पहले से लिया हुआ है।');
+    throw e;
+  }
+  await log(staff.clinicId, staffName(staff), 'added staff', `${b.name} (${b.role})`);
 });
-export const PATCH = api({ who: ['admin'], body: z.object({ id: uuid, active: z.boolean() }) }, async ({ staff, body }) => {
+/** Switches a staff login on or off, or gives it a new password. Either way its open screens are logged out. */
+export const PATCH = api({ who: ['admin'], body: z.union([z.object({ id: uuid, password }), z.object({ id: uuid, active: z.boolean() })]) }, async ({ staff, body }) => {
   await noDemo(staff.clinicId);
-  if (body.id === staff.id) throw new AppError(409, 'self', 'You cannot switch off your own access.');
-  const [was] = await db.select({ pending: staffTable.pending, patient: profiles.userId }).from(staffTable).leftJoin(user, eq(user.email, staffTable.email)).leftJoin(profiles, eq(profiles.userId, user.id))
-    .where(and(eq(staffTable.id, body.id), eq(staffTable.clinicId, staff.clinicId)));
-  if (!was) throw notFound();
-  if (was.pending && was.patient) throw new AppError(409, 'is_patient', 'This email is a patient account. Ask them to use a different email for work.');
-  const [s] = await db.update(staffTable).set({ active: body.active, pending: false }).where(and(eq(staffTable.id, body.id), eq(staffTable.clinicId, staff.clinicId))).returning();
+  const [s] = await db.select().from(staffTable).where(and(eq(staffTable.id, body.id), eq(staffTable.clinicId, staff.clinicId)));
   if (!s) throw notFound();
-  await log(staff.clinicId, staffName(staff), was.pending && body.active ? 'approved staff' : body.active ? 'switched on staff' : 'switched off staff', `${s.name} (${s.role})`);
-});
-/** Turns down a request to join. People who already work here are switched off instead, never erased. */
-export const DELETE = api({ who: ['admin'], body: z.object({ id: uuid }) }, async ({ staff, body }) => {
-  const [s] = await db.delete(staffTable).where(and(eq(staffTable.id, body.id), eq(staffTable.clinicId, staff.clinicId), eq(staffTable.pending, true))).returning();
-  if (!s) throw notFound();
-  await log(staff.clinicId, staffName(staff), 'turned down a staff request', `${s.name} (${s.role})`);
+  if ('password' in body) {
+    await setPassword(s.userId, body.password);
+    return void await log(staff.clinicId, staffName(staff), 'changed a staff password', s.name);
+  }
+  if (s.id === staff.id) throw new AppError(409, 'self', 'You cannot switch off your own access.', 'आप अपनी पहुँच बंद नहीं कर सकते।');
+  await db.update(staffTable).set({ active: body.active }).where(eq(staffTable.id, s.id));
+  if (!body.active) await db.delete(session).where(eq(session.userId, s.userId));
+  await log(staff.clinicId, staffName(staff), body.active ? 'switched on staff' : 'switched off staff', s.name);
 });

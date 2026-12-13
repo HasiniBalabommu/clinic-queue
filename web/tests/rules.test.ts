@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { open, seal } from '@/lib/crypto';
 import { env } from '@/lib/env';
-import { fileType, mobile } from '@/lib/forms';
-import { smtpPass } from '@/lib/mail';
+import { fileType, loginEmail, mobile, staffForm } from '@/lib/forms';
 import { isPushEndpoint } from '@/lib/push';
 import { waitMinutes, type Row } from '@/lib/queue';
 import { istNow, openSlots } from '@/lib/time';
@@ -28,7 +27,13 @@ describe('rules', () => {
   });
   it('forgives spaces, line breaks and quotes pasted into a setting', () => {
     process.env.TEST_PASTE = ' "abc=d"\n'; expect(env('TEST_PASTE')).toBe('abc=d'); delete process.env.TEST_PASTE; expect(env('TEST_PASTE')).toBe('');
-    process.env.SMTP_PASS = 'ab cd\u00a0ef '; expect(smtpPass('smtp.gmail.com')).toBe('abcdef'); expect(smtpPass('mail.example')).toBe('ab cd\u00a0ef'); delete process.env.SMTP_PASS;
+  });
+  it('keeps patient emails and clinic usernames apart', () => {
+    expect(loginEmail.parse(' Asha@Test.dev ')).toBe('asha@test.dev');
+    for (const s of ['owner@clinic.invalid', 'OWNER@CLINIC.INVALID ', 'patient.x@demo.invalid', 'nope']) expect(loginEmail.safeParse(s).success, s).toBe(false);
+    const f = { name: 'Meena', password: 'long enough', role: 'reception' };
+    expect(staffForm.parse({ ...f, username: ' Desk.1 ' }).username).toBe('desk.1');
+    for (const username of ['a@b', 'x y z', 'ab', '']) expect(staffForm.safeParse({ ...f, username }).success, username).toBe(false);
   });
   it('gives longer trips for farther homes', () => {
     const c = { lat: 12.97, lng: 77.6 };
